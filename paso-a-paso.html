@@ -299,6 +299,15 @@
   .import-row .ir-count{font-size:11.5px; color:var(--text-muted); margin-top:2px;}
   input[type=file]{display:none;}
 
+  /* ✕ para borrar de un toque el texto de una caja (aparece solo si hay texto) */
+  .clr-wrap{position:relative; display:block;}
+  .clr-wrap > input{padding-right:46px !important;}
+  .clr-btn{position:absolute; right:2px; top:50%; transform:translateY(-50%); width:44px; height:44px;
+    border:none; background:none; padding:0; cursor:pointer; display:none; align-items:center; justify-content:center;}
+  .clr-btn span{display:flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%;
+    background:#94A3B8; color:#fff; font-size:15px; font-weight:800; line-height:1;}
+  .clr-wrap.tiene-texto .clr-btn{display:flex;}
+
   /* autocompletado propio (reemplaza <datalist>, poco confiable en Safari/iOS) */
   .ac-wrap{position:relative;}
   .ac-dropdown{
@@ -3259,8 +3268,40 @@ render = function(){
     av.textContent = '⚠ El Sheet de la obra rechazó la clave: no se está sincronizando. Corrígela en Configuración > Obra conectada.';
     document.getElementById('app').prepend(av);
   }
+  ponerBotonesBorrar();
   actualizarOverlayClave();
 };
+function ponerBotonesBorrar(){
+  document.querySelectorAll('#app input[type=text]').forEach(inp=>{
+    if(inp.parentElement.classList.contains('clr-wrap')) return;
+    const w = document.createElement('span'); w.className = 'clr-wrap';
+    inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'clr-btn'; b.tabIndex = -1;
+    b.setAttribute('aria-label', 'Borrar el texto'); b.innerHTML = '<span>✕</span>';
+    w.appendChild(b);
+    w.classList.toggle('tiene-texto', !!inp.value);
+  });
+}
+// el toque en la ✕ no le quita el foco a la caja (el teclado sigue abierto)
+document.addEventListener('pointerdown', e=>{ if(e.target.closest('.clr-btn')) e.preventDefault(); });
+document.addEventListener('mousedown', e=>{ if(e.target.closest('.clr-btn')) e.preventDefault(); });
+document.addEventListener('click', e=>{
+  const b = e.target.closest('.clr-btn'); if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const inp = b.parentElement.querySelector('input'); if(!inp) return;
+  inp.value = '';
+  b.parentElement.classList.remove('tiene-texto');
+  inp.focus();
+  inp.dispatchEvent(new Event('input', { bubbles: true })); // actualiza sugerencias, buscador, etc.
+}, true);
+document.addEventListener('focusin', e=>{
+  const w = e.target.parentElement;
+  if(w && w.classList.contains('clr-wrap')) w.classList.toggle('tiene-texto', !!e.target.value);
+});
+document.addEventListener('input', e=>{
+  const w = e.target.parentElement;
+  if(w && w.classList.contains('clr-wrap')) w.classList.toggle('tiene-texto', !!e.target.value);
+});
 
 /* =========================================================
    INIT
