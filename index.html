@@ -127,6 +127,8 @@
     background:var(--surface); color:var(--text); font-family:var(--font); font-size:16px;
     appearance:none; -webkit-appearance:none;
   }
+  /* textos de ejemplo claros: que no se confundan con lo escrito */
+  input::placeholder, textarea::placeholder{color:#A9B4C2; opacity:1; font-weight:400;}
   input:focus, select:focus, textarea:focus{
     outline:none; border-color:var(--orange); box-shadow:0 0 0 3px var(--orange-soft);
   }
@@ -292,6 +294,13 @@
   .history-item .hi-sol{flex-basis:100%; display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13px;}
   .history-item .hi-sol .clr-wrap{flex:1; min-width:140px;}
   .asent-foto{margin:0 0 12px;}
+  #solOverlay{position:fixed; top:0; left:0; right:0; bottom:-60vh; z-index:210; background:rgba(15,23,42,.88);
+    display:flex; align-items:flex-start; justify-content:center; padding:calc(env(safe-area-inset-top) + 40px) 16px 0;}
+  #solOverlay .so-card{background:#fff; border-radius:16px; padding:20px 18px; width:100%; max-width:420px; border:3px solid #000;}
+  #solOverlay h3{margin:0 0 8px; font-size:20px; font-weight:800; color:#000; line-height:1.25;}
+  #solOverlay p{margin:0 0 14px; font-size:15px; color:#334155; line-height:1.35;}
+  #solOverlay input{font-size:26px; font-weight:800; text-align:center; letter-spacing:1px; padding:14px; border:3px solid #000; margin-bottom:14px;}
+  #solOverlay .so-btns{display:flex; gap:10px;} #solOverlay .so-btns .btn{flex:1; min-height:48px; font-size:17px;}
   .asent-foto-btn{display:flex; align-items:center; justify-content:center; gap:8px; white-space:normal; text-align:center; min-height:44px;}
   .asent-foto-btn.has-photo{border-color:var(--green, #16A34A); color:var(--green, #16A34A);}
   .history-item .hi-sub{font-size:11.5px; color:var(--text-muted); margin-top:2px;}
@@ -1490,6 +1499,38 @@ function getLotesHistorial(){
   });
   return Object.values(lotes).sort((a,b)=> a.fechaExport.localeCompare(b.fechaExport));
 }
+/* Cuadro para el n.º de solicitud de SGS, con teclado numérico. Devuelve el
+   número escrito o '' si se deja vacío / se cancela. */
+let pidiendoSolicitud = false;
+function pedirNumeroSolicitud(){
+  return new Promise(resolve=>{
+    if(pidiendoSolicitud) return resolve('');
+    pidiendoSolicitud = true;
+    const ov = document.createElement('div');
+    ov.id = 'solOverlay';
+    ov.innerHTML = `<div class="so-card" role="dialog" aria-modal="true" aria-labelledby="soTitulo">
+      <h3 id="soTitulo">¿Cuál es el número de solicitud que te dio SGS?</h3>
+      <p>Opcional. Sirve para hacerle seguimiento en la plataforma de SGS. Si aún no lo tienes, déjalo vacío y agrégalo después en "Historial de solicitudes".</p>
+      <input type="text" id="soInput" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="Ej: 213920">
+      <div class="so-btns">
+        <button type="button" class="btn btn-outline" id="soNo">Después</button>
+        <button type="button" class="btn btn-primary" id="soOk">Guardar</button>
+      </div>
+    </div>`;
+    document.body.appendChild(ov);
+    document.body.style.overflow = 'hidden';
+    const inp = ov.querySelector('#soInput');
+    const cerrar = valor => {
+      ov.remove(); document.body.style.overflow = ''; pidiendoSolicitud = false;
+      resolve(String(valor||'').trim());
+    };
+    inp.addEventListener('input', ()=>{ const solo = inp.value.replace(/\D+/g,''); if(solo !== inp.value) inp.value = solo; });
+    inp.addEventListener('keydown', e=>{ if(e.key === 'Enter') cerrar(inp.value); });
+    ov.querySelector('#soOk').addEventListener('click', ()=>cerrar(inp.value));
+    ov.querySelector('#soNo').addEventListener('click', ()=>cerrar(''));
+    setTimeout(()=>inp.focus(), 50);
+  });
+}
 function numeroSolicitudLote(h){ return (h.items.find(m=>m.numeroSolicitud) || {}).numeroSolicitud || ''; }
 function renderSolicitudLote(h){
   const n = numeroSolicitudLote(h);
@@ -1498,7 +1539,7 @@ function renderSolicitudLote(h){
       <button type="button" class="btn btn-ghost btn-sm" data-editar-solicitud="${escapeHtml(h.id)}">Cambiar</button></div>`;
   }
   return `<div class="hi-sol">
-      <input type="text" id="sol_${escapeHtml(h.id)}" value="${escapeHtml(n)}" placeholder="N.º de solicitud SGS" autocomplete="off" autocapitalize="characters" enterkeyhint="done">
+      <input type="text" id="sol_${escapeHtml(h.id)}" value="${escapeHtml(n)}" placeholder="N.º de solicitud SGS" autocomplete="off" inputmode="numeric" enterkeyhint="done">
       <button type="button" class="btn btn-primary btn-sm" data-guardar-solicitud="${escapeHtml(h.id)}">Guardar</button>
     </div>`;
 }
@@ -2974,7 +3015,7 @@ function bindEvents(){
     });
   });
   app.querySelectorAll('[data-archivar-fecha]').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
+    btn.addEventListener('click', async ()=>{
       const fecha = btn.dataset.archivarFecha;
       const items = itemsParaFecha(fecha);
       if(!items.length) return;
@@ -2986,7 +3027,8 @@ function bindEvents(){
         if(ids.has(m.id)){ m.archivado = true; m.loteId = loteId; m.fechaExportLote = hoy; m.updatedAt = Date.now(); m.enviadoPor = usuarioActual(); }
       });
       persist('muestras');
-      const numero = prompt('¿Cuál es el número de solicitud que te dio SGS? (opcional)\n\nSirve para hacerle seguimiento en la plataforma de SGS. Si aún no lo tienes, déjalo vacío y agrégalo después en "Historial de solicitudes".', '');
+      render();
+      const numero = await pedirNumeroSolicitud();
       if(numero && numero.trim()){ guardarSolicitudLote(loteId, numero); showToast(`Enviada con la solicitud ${numero.trim().toUpperCase()}. ¡Lista para la siguiente!`); }
       else showToast('Enviada. Puedes agregar el n.º de solicitud en "Historial de solicitudes".');
       render();
