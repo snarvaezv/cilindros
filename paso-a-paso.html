@@ -127,6 +127,8 @@
     background:var(--surface); color:var(--text); font-family:var(--font); font-size:16px;
     appearance:none; -webkit-appearance:none;
   }
+  /* textos de ejemplo claros: que no se confundan con lo escrito */
+  input::placeholder, textarea::placeholder{color:#A9B4C2; opacity:1; font-weight:400;}
   input:focus, select:focus, textarea:focus{
     outline:none; border-color:var(--orange); box-shadow:0 0 0 3px var(--orange-soft);
   }
@@ -445,7 +447,7 @@
   }
   .wiz textarea{font-size:19px; font-weight:500; min-height:90px;}
   .wiz input:focus, .wiz textarea:focus{border-color:#C2410C; box-shadow:0 0 0 4px #FED7AA;}
-  .wiz input::placeholder, .wiz textarea::placeholder{color:#64748B; font-weight:500;}
+  .wiz input::placeholder, .wiz textarea::placeholder{color:#A9B4C2; font-weight:400;}
 
   .wiz-tiles{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
   .wiz-tiles.one{grid-template-columns:1fr;}
