@@ -288,6 +288,12 @@
     margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;
   }
   .history-item .hi-main{font-size:13.5px; font-weight:700;}
+  .history-item{flex-wrap:wrap;}
+  .history-item .hi-sol{flex-basis:100%; display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13px;}
+  .history-item .hi-sol .clr-wrap{flex:1; min-width:140px;}
+  .asent-foto{margin:0 0 12px;}
+  .asent-foto-btn{display:flex; align-items:center; justify-content:center; gap:8px; white-space:normal; text-align:center; min-height:44px;}
+  .asent-foto-btn.has-photo{border-color:var(--green, #16A34A); color:var(--green, #16A34A);}
   .history-item .hi-sub{font-size:11.5px; color:var(--text-muted); margin-top:2px;}
 
   .import-row{
@@ -298,6 +304,15 @@
   .import-row .ir-text{font-size:13px;}
   .import-row .ir-count{font-size:11.5px; color:var(--text-muted); margin-top:2px;}
   input[type=file]{display:none;}
+
+  /* ✕ para borrar de un toque el texto de una caja (aparece solo si hay texto) */
+  .clr-wrap{position:relative; display:block;}
+  .clr-wrap > input{padding-right:46px !important;}
+  .clr-btn{position:absolute; right:2px; top:50%; transform:translateY(-50%); width:44px; height:44px;
+    border:none; background:none; padding:0; cursor:pointer; display:none; align-items:center; justify-content:center;}
+  .clr-btn span{display:flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%;
+    background:#94A3B8; color:#fff; font-size:15px; font-weight:800; line-height:1;}
+  .clr-wrap.tiene-texto .clr-btn{display:flex;}
 
   /* autocompletado propio (reemplaza <datalist>, poco confiable en Safari/iOS) */
   .ac-wrap{position:relative;}
@@ -692,7 +707,9 @@ function blankMuestra(){
     loteId: '',
     fechaRecoleccionLote: '',
     fechaExportLote: '',
-    fotoRemisionUrl: ''
+    fotoRemisionUrl: '',
+    fotoAsentamientoUrl: '',  // foto opcional del asentamiento
+    numeroSolicitud: ''       // n.º de solicitud que da SGS al programar la recolección
   };
 }
 
@@ -997,6 +1014,39 @@ function cameraIconSvg(size){
     <circle cx="12" cy="13" r="4"></circle>
   </svg>`;
 }
+function renderFotoAsentBlock(){
+  const key = fotoKey(draft.id, 'asentamiento');
+  if(fotoSubiendoId === key){
+    return `<div class="foto-status"><span class="foto-spinner"></span> Subiendo foto del asentamiento… Puedes seguir llenando.</div>`;
+  }
+  const pend = fotoPendientes[key];
+  if(pend){
+    return `<div class="foto-status foto-pending">📷 Foto del asentamiento guardada en el celular, falta subirla. ${escapeHtml(pend.ultimoError||'')} Se subirá sola cuando haya señal.
+      <button type="button" class="btn btn-outline btn-sm" data-foto-asent="reintentar" style="margin-left:6px;">Subir ahora</button>
+      <button type="button" class="icon-btn danger" data-foto-asent="quitar" title="Quitar foto">🗑</button></div>`;
+  }
+  if(fotoErrorLocal && fotoErrorLocal.id === key){
+    return `<div class="foto-status foto-error">⚠ ${escapeHtml(fotoErrorLocal.msg)}
+      <button type="button" class="btn btn-outline btn-sm" data-foto-asent="elegir" style="margin-left:6px;">Elegir otra</button></div>`;
+  }
+  if(draft.fotoAsentamientoUrl){
+    return `<div class="foto-status foto-ok">
+      <a href="${escapeHtml(draft.fotoAsentamientoUrl)}" target="_blank" rel="noopener">${cameraIconSvg(14)} Ver foto del asentamiento</a>
+      <button type="button" class="icon-btn danger" data-foto-asent="quitar" title="Quitar foto">🗑</button>
+    </div>`;
+  }
+  return '';
+}
+function renderBotonFotoAsent(){
+  const tiene = !!(draft.fotoAsentamientoUrl || fotoPendientes[fotoKey(draft.id,'asentamiento')]);
+  return `<div class="asent-foto">
+      <button type="button" class="btn btn-outline btn-block asent-foto-btn${tiene?' has-photo':''}" data-foto-asent="elegir">
+        ${cameraIconSvg(18)} ${tiene ? 'Foto del asentamiento lista · tomar otra' : '¿Quieres incluir registro fotográfico del asentamiento? (opcional)'}
+      </button>
+      <input type="file" id="fileFotoAsent" accept="image/*" style="display:none;">
+      <div id="fotoAsentBox">${renderFotoAsentBlock()}</div>
+    </div>`;
+}
 function renderFotoRemisionBlock(){
   const id = draft.id;
   if(fotoSubiendoId === id){
@@ -1125,6 +1175,7 @@ function renderFormCard(){
         <input type="number" id="fResistencia" value="${draft.resistenciaNominalMpa}" placeholder="Ej: 28" inputmode="decimal">
       </label>
     </div>
+    ${renderBotonFotoAsent()}
 
     <div class="lbl" style="margin-bottom:7px;">Cilindros a ensayar por edad</div>
     <div class="btn-row" style="margin-bottom:10px;">
@@ -1289,6 +1340,8 @@ function fichaMuestraApp(m){
     ${fila('Envió', m.enviadoPor ? e(m.enviadoPor) + (m.fechaEnviado ? ' · ' + e(String(m.fechaEnviado).slice(0,16)) : '') : '')}
     ${fila('Notas', e(m.observacionesMuestra))}
     ${fila('Remisión foto', m.fotoRemisionUrl ? `<a href="${e(m.fotoRemisionUrl)}" target="_blank" rel="noopener">Ver foto</a>` : '')}
+    ${fila('Asentamiento foto', m.fotoAsentamientoUrl ? `<a href="${e(m.fotoAsentamientoUrl)}" target="_blank" rel="noopener">Ver foto</a>` : '')}
+    ${fila('Solicitud SGS', e(m.numeroSolicitud))}
   </div>`;
 }
 function renderResultadosBusqueda(q){
@@ -1298,7 +1351,7 @@ function renderResultadosBusqueda(q){
   const pool = itemsBuscables();
   const exactas = pool.filter(it=>normNumMuestra(it.m.numeroMuestra)===qn);
   const otras = pool.filter(it=>!exactas.includes(it) &&
-    [it.m.numeroMuestra, it.m.numeroRemision, it.m.localizacion, it.m.codigoMezcla, it.m.concretera]
+    [it.m.numeroMuestra, it.m.numeroRemision, it.m.localizacion, it.m.codigoMezcla, it.m.concretera, it.m.numeroSolicitud]
       .some(v=>String(v==null?'':v).toLowerCase().includes(ql)));
   const porFecha = (a,b)=> String(b.m.fechaFundida||'').localeCompare(String(a.m.fechaFundida||''));
   const todas = [...exactas.sort(porFecha), ...otras.sort(porFecha)];
@@ -1356,7 +1409,8 @@ function renderListCard(){
         <span class="tag">${escapeHtml(String(m.resistenciaNominalMpa||'-'))} MPa</span>
         <span class="tag">${escapeHtml(m.numeroRemision||'sin remisión')}</span>
         ${m.fotoRemisionUrl? `<a href="${escapeHtml(m.fotoRemisionUrl)}" target="_blank" rel="noopener" class="tag qty">${cameraIconSvg(12)} Ver remisión</a>` : ''}
-        ${fotoPendientes[m.id]? `<span class="tag urgent">${cameraIconSvg(12)} Foto por subir</span>` : ''}
+        ${m.fotoAsentamientoUrl? `<a href="${escapeHtml(m.fotoAsentamientoUrl)}" target="_blank" rel="noopener" class="tag qty">${cameraIconSvg(12)} Ver asentamiento</a>` : ''}
+        ${tieneFotoPendiente(m.id)? `<span class="tag urgent">${cameraIconSvg(12)} Foto por subir</span>` : ''}
         ${ageTagsFor(m)}
       </div>
     </div>`).join('');
@@ -1436,6 +1490,33 @@ function getLotesHistorial(){
   });
   return Object.values(lotes).sort((a,b)=> a.fechaExport.localeCompare(b.fechaExport));
 }
+function numeroSolicitudLote(h){ return (h.items.find(m=>m.numeroSolicitud) || {}).numeroSolicitud || ''; }
+function renderSolicitudLote(h){
+  const n = numeroSolicitudLote(h);
+  if(n && solicitudEditando !== h.id){
+    return `<div class="hi-sol">🔖 Solicitud SGS: <b>${escapeHtml(n)}</b>
+      <button type="button" class="btn btn-ghost btn-sm" data-editar-solicitud="${escapeHtml(h.id)}">Cambiar</button></div>`;
+  }
+  return `<div class="hi-sol">
+      <input type="text" id="sol_${escapeHtml(h.id)}" value="${escapeHtml(n)}" placeholder="N.º de solicitud SGS" autocomplete="off" autocapitalize="characters" enterkeyhint="done">
+      <button type="button" class="btn btn-primary btn-sm" data-guardar-solicitud="${escapeHtml(h.id)}">Guardar</button>
+    </div>`;
+}
+let solicitudEditando = null;
+/* Pone el n.º de solicitud de SGS a todas las muestras de un envío (lote). */
+function guardarSolicitudLote(loteId, numero){
+  numero = String(numero||'').trim().toUpperCase();
+  const lote = getLotesHistorial().find(h=>h.id===loteId);
+  if(!lote) return false;
+  const ids = new Set(lote.items.map(m=>m.id));
+  state.muestras.forEach(m=>{ if(ids.has(m.id)){ m.numeroSolicitud = numero; m.updatedAt = Date.now(); } });
+  persist('muestras');
+  solicitudEditando = null;
+  showToast(numero ? `Solicitud ${numero} guardada en ${ids.size} muestra${ids.size===1?'':'s'}.` : 'Número de solicitud borrado.');
+  render();
+  syncPush(true);
+  return true;
+}
 function renderHistorialCard(){
   const lotes = getLotesHistorial();
   if(!lotes.length) return '';
@@ -1446,6 +1527,7 @@ function renderHistorialCard(){
         <div class="hi-sub">${fechaRecoleccionSummary(h.items).join(' · ')}</div>
       </div>
       <button class="btn btn-outline btn-sm" data-reexport="${h.id}">Volver a descargar</button>
+      ${renderSolicitudLote(h)}
     </div>`).join('');
   return `
   <details class="card" id="histDetails">
@@ -2065,10 +2147,10 @@ async function prepararFoto(file){
     throw new Error('No se pudo abrir esta foto (puede estar dañada). Tómala de nuevo, o envíala como captura de pantalla.');
   }
 }
-function nombreFotoRemision(dataUrl){
+function nombreFotoRemision(dataUrl, tipo){
   const ext = /^data:image\/png/.test(dataUrl) ? 'png' : /^data:image\/webp/.test(dataUrl) ? 'webp' : 'jpg';
   const limpio = v => String(v||'').trim().replace(/[^A-Za-z0-9_-]+/g,'') ;
-  return ['remision', limpio(draft.numeroMuestra)||'sin-numero', limpio(draft.numeroRemision), Date.now()].filter(Boolean).join('_') + '.' + ext;
+  return [tipo === 'asentamiento' ? 'asentamiento' : 'remision', limpio(draft.numeroMuestra)||'sin-numero', limpio(draft.numeroRemision), Date.now()].filter(Boolean).join('_') + '.' + ext;
 }
 
 async function uploadFotoRemision(dataUrl, fileName){
@@ -2368,12 +2450,21 @@ async function fotoDbRun(mode, fn){
     });
   }catch(e){ console.warn('fotos pendientes (IndexedDB)', e); return null; } // si falla, la cola vive solo en memoria
 }
-function fotoTieneDestino(id){
+/* En la cola, la foto de la remisión usa el id de la muestra y la del
+   asentamiento "id|asent" (así una muestra puede tener las dos pendientes). */
+const SUFIJO_ASENT = '|asent';
+function fotoKey(muestraId, tipo){ return tipo === 'asentamiento' ? muestraId + SUFIJO_ASENT : muestraId; }
+function fotoMid(key){ return String(key).split('|')[0]; }
+function fotoTipo(key){ return String(key).endsWith(SUFIJO_ASENT) ? 'asentamiento' : 'remision'; }
+function tieneFotoPendiente(muestraId){ return !!(fotoPendientes[muestraId] || fotoPendientes[muestraId + SUFIJO_ASENT]); }
+function fotoTieneDestino(key){
+  const id = fotoMid(key);
   return draft.id === id || state.muestras.some(m=>m.id===id && !m.eliminado);
 }
-async function encolarFoto(muestraId, dataUrl, fileName){
-  const item = { muestraId, dataUrl, fileName, createdAt: Date.now(), ultimoError: '' };
-  fotoPendientes[muestraId] = item;
+async function encolarFoto(muestraId, dataUrl, fileName, tipo){
+  const key = fotoKey(muestraId, tipo);
+  const item = { muestraId: key, dataUrl, fileName, createdAt: Date.now(), ultimoError: '' };
+  fotoPendientes[key] = item;
   await fotoDbRun('readwrite', st=>st.put(item));
   procesarFotosPendientes();
 }
@@ -2381,10 +2472,12 @@ async function quitarFotoPendiente(id){
   delete fotoPendientes[id];
   await fotoDbRun('readwrite', st=>st.delete(id));
 }
-function asignarFotoSubida(id, url){
-  if(draft.id === id) draft.fotoRemisionUrl = url;
+function asignarFotoSubida(key, url){
+  const id = fotoMid(key);
+  const campo = fotoTipo(key) === 'asentamiento' ? 'fotoAsentamientoUrl' : 'fotoRemisionUrl';
+  if(draft.id === id) draft[campo] = url;
   const m = state.muestras.find(x=>x.id===id);
-  if(m){ m.fotoRemisionUrl = url; m.updatedAt = Date.now(); persist('muestras'); syncPush(true); }
+  if(m){ m[campo] = url; m.updatedAt = Date.now(); persist('muestras'); syncPush(true); }
 }
 /* Refresca la pantalla sin cerrar el teclado si la persona está escribiendo */
 function actualizarFotoUI(){
@@ -2393,6 +2486,8 @@ function actualizarFotoUI(){
   if(escribiendo){
     const box = document.getElementById('fotoStatusBox');
     if(box) box.innerHTML = renderFotoRemisionBlock();
+    const boxA = document.getElementById('fotoAsentBox');
+    if(boxA) boxA.innerHTML = renderFotoAsentBlock();
     return;
   }
   syncDraftFromDOM();
@@ -2413,7 +2508,7 @@ async function procesarFotosPendientes(){
         if(fotoPendientes[id] === item){
           await quitarFotoPendiente(id);
           asignarFotoSubida(id, url);
-          showToast('Foto de la remisión subida.');
+          showToast(fotoTipo(id) === 'asentamiento' ? 'Foto del asentamiento subida.' : 'Foto de la remisión subida.');
         }
       }catch(err){
         console.warn('uploadFotoRemision', err);
@@ -2891,7 +2986,9 @@ function bindEvents(){
         if(ids.has(m.id)){ m.archivado = true; m.loteId = loteId; m.fechaExportLote = hoy; m.updatedAt = Date.now(); m.enviadoPor = usuarioActual(); }
       });
       persist('muestras');
-      showToast('Enviada. ¡Lista para la siguiente!');
+      const numero = prompt('¿Cuál es el número de solicitud que te dio SGS? (opcional)\n\nSirve para hacerle seguimiento en la plataforma de SGS. Si aún no lo tienes, déjalo vacío y agrégalo después en "Historial de solicitudes".', '');
+      if(numero && numero.trim()){ guardarSolicitudLote(loteId, numero); showToast(`Enviada con la solicitud ${numero.trim().toUpperCase()}. ¡Lista para la siguiente!`); }
+      else showToast('Enviada. Puedes agregar el n.º de solicitud en "Historial de solicitudes".');
       render();
       syncPush();
     });
@@ -2988,13 +3085,76 @@ render = function(){
     av.textContent = '⚠ El Sheet de la obra rechazó la clave: no se está sincronizando. Corrígela en Configuración > Obra conectada.';
     document.getElementById('app').prepend(av);
   }
+  ponerBotonesBorrar();
   actualizarOverlayClave();
 };
+function ponerBotonesBorrar(){
+  document.querySelectorAll('#app input[type=text]').forEach(inp=>{
+    if(inp.parentElement.classList.contains('clr-wrap')) return;
+    const w = document.createElement('span'); w.className = 'clr-wrap';
+    inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'clr-btn'; b.tabIndex = -1;
+    b.setAttribute('aria-label', 'Borrar el texto'); b.innerHTML = '<span>✕</span>';
+    w.appendChild(b);
+    w.classList.toggle('tiene-texto', !!inp.value);
+  });
+}
+// el toque en la ✕ no le quita el foco a la caja (el teclado sigue abierto)
+document.addEventListener('pointerdown', e=>{ if(e.target.closest('.clr-btn')) e.preventDefault(); });
+document.addEventListener('mousedown', e=>{ if(e.target.closest('.clr-btn')) e.preventDefault(); });
+document.addEventListener('click', e=>{
+  const b = e.target.closest('.clr-btn'); if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const inp = b.parentElement.querySelector('input'); if(!inp) return;
+  inp.value = '';
+  b.parentElement.classList.remove('tiene-texto');
+  inp.focus();
+  inp.dispatchEvent(new Event('input', { bubbles: true })); // actualiza sugerencias, buscador, etc.
+}, true);
+document.addEventListener('focusin', e=>{
+  const w = e.target.parentElement;
+  if(w && w.classList.contains('clr-wrap')) w.classList.toggle('tiene-texto', !!e.target.value);
+});
+document.addEventListener('input', e=>{
+  const w = e.target.parentElement;
+  if(w && w.classList.contains('clr-wrap')) w.classList.toggle('tiene-texto', !!e.target.value);
+});
 
 /* =========================================================
    INIT
    ========================================================= */
 document.getElementById('app').addEventListener('click', async (e)=>{
+  const fa = e.target.closest('[data-foto-asent]');
+  if(fa){
+    syncDraftFromDOM();
+    const key = fotoKey(draft.id, 'asentamiento');
+    const accion = fa.dataset.fotoAsent;
+    if(accion === 'quitar'){
+      if(!confirm('¿Quitar la foto del asentamiento de esta muestra?')) return;
+      if(fotoPendientes[key]) await quitarFotoPendiente(key);
+      else draft.fotoAsentamientoUrl = '';
+      render();
+    }else if(accion === 'reintentar' && fotoPendientes[key]){
+      fotoPendientes[key].ultimoError = ''; procesarFotosPendientes();
+    }else{
+      if(fotoErrorLocal && fotoErrorLocal.id === key){ fotoErrorLocal = null; }
+      const input = document.getElementById('fileFotoAsent'); if(input) input.click();
+    }
+    return;
+  }
+  const gs = e.target.closest('[data-guardar-solicitud]');
+  if(gs){
+    const id = gs.dataset.guardarSolicitud;
+    const inp = document.getElementById('sol_' + id);
+    guardarSolicitudLote(id, inp ? inp.value : '');
+    return;
+  }
+  const es = e.target.closest('[data-editar-solicitud]');
+  if(es){
+    solicitudEditando = es.dataset.editarSolicitud; render();
+    const inp = document.getElementById('sol_' + solicitudEditando); if(inp){ inp.focus(); inp.select(); }
+    return;
+  }
   if(e.target.closest('#btnQuitarFoto')){
     syncDraftFromDOM();
     if(fotoPendientes[draft.id]) await quitarFotoPendiente(draft.id);
@@ -3028,7 +3188,21 @@ document.getElementById('app').addEventListener('input', (e)=>{
   const box = document.getElementById('busqResultados');
   if(box) box.innerHTML = renderResultadosBusqueda(busqQuery);
 });
-document.getElementById('app').addEventListener('change', (e)=>{
+document.getElementById('app').addEventListener('change', async (e)=>{
+  if(e.target.id === 'fileFotoAsent'){
+    const file = e.target.files[0];
+    e.target.value = '';
+    if(!file) return;
+    syncDraftFromDOM();
+    const muestraId = draft.id; // si la guardan antes de que suba, la foto va a esa muestra
+    const key = fotoKey(muestraId, 'asentamiento');
+    fotoErrorLocal = null;
+    let dataUrl;
+    try{ dataUrl = await prepararFoto(file); } // se comprime igual que la de la remisión
+    catch(err){ fotoErrorLocal = { id: key, msg: err.message }; actualizarFotoUI(); return; }
+    await encolarFoto(muestraId, dataUrl, nombreFotoRemision(dataUrl, 'asentamiento'), 'asentamiento');
+    return;
+  }
   if(e.target.id === 'fFechaRecoleccionMuestra' || e.target.id === 'fFecha'){ syncDraftFromDOM(); render(); } // actualiza avisos de fechas
 });
 setInterval(()=>{
