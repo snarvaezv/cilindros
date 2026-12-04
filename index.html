@@ -854,6 +854,22 @@ function actualizarOverlayClave(){
   ov.querySelector('#coEntrar').disabled = verificandoClave;
 }
 
+/* Si el catálogo de tamaños del celular quedó viejo, le agrega los de la
+   plantilla SGS que le falten (p. ej. 3"x6" para Mortero). */
+(function completarDimensionesDeFabrica(){
+  let cambio = false;
+  Object.keys(DIMENSIONES_POR_TIPO).forEach(t=>{
+    const actual = Array.isArray(state.dimensiones[t]) ? state.dimensiones[t] : [];
+    const faltan = DIMENSIONES_POR_TIPO[t].filter(d=>!actual.includes(d));
+    if(faltan.length || !Array.isArray(state.dimensiones[t])){ state.dimensiones[t] = DIMENSIONES_POR_TIPO[t].filter(d=>actual.includes(d) || faltan.includes(d)).concat(actual.filter(d=>!DIMENSIONES_POR_TIPO[t].includes(d))); cambio = true; }
+  });
+  if(cambio) persist('dimensiones');
+})();
+function ayudaDimension(){
+  return draft.tipoMaterial === 'Concreto'
+    ? `<p class="card-hint" style="margin:8px 0 0;">¿Cilindros de 3"x6" (morteros)? Elige <b>Mortero</b> arriba: SGS solo acepta 3"x6" para mortero o grouting.</p>`
+    : '';
+}
 (function completarMezclasDeFabrica(){
   const faltan = Object.keys(MEZCLAS_SEED).filter(k=>!state.mezclas[k]);
   if(faltan.length){ faltan.forEach(k=>{ state.mezclas[k] = MEZCLAS_SEED[k]; }); persist('mezclas'); }
@@ -1162,6 +1178,7 @@ function renderFormCard(){
       <div class="chipset" id="chipsDimension">
         ${dims.map(d=>`<button type="button" class="chip ${draft.codigoDimension===d?'active':''}" data-dim="${escapeHtml(d)}">${escapeHtml(d)}</button>`).join('')}
       </div>
+      ${ayudaDimension()}
     </label>
 
     <label class="field">
