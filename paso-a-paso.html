@@ -127,6 +127,9 @@
     background:var(--surface); color:var(--text); font-family:var(--font); font-size:16px;
     appearance:none; -webkit-appearance:none;
   }
+  /* la app compensa sola los cambios de tamaño mientras se escribe (ver "Ancla") */
+  html{overflow-anchor:none;}
+  body.escribiendo header.topbar{position:static;}
   /* textos de ejemplo claros: que no se confundan con lo escrito */
   input::placeholder, textarea::placeholder{color:#A9B4C2; opacity:1; font-weight:400;}
   input:focus, select:focus, textarea:focus{
@@ -3367,6 +3370,28 @@ function escribiendoEnCampo(){
   return !!a && !!a.closest && !!a.closest('#app') &&
     (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(button|checkbox|radio|file|submit|reset|range|color)$/i.test(a.type||'')));
 }
+/* Ancla: si algo de la pantalla cambia de tamaño mientras se escribe (la
+   lectura de la remisión, el aviso de la foto, la sincronización…), la página
+   se corre lo justo para que la caja con el cursor no se mueva. */
+let anclaTop = null;
+function campoActivo(){ return escribiendoEnCampo() ? document.activeElement : null; }
+function medirAncla(){ const a = campoActivo(); anclaTop = a ? a.getBoundingClientRect().top : null; }
+window.addEventListener('scroll', medirAncla, { passive: true });
+new MutationObserver(()=>{
+  const a = campoActivo();
+  if(!a || anclaTop === null) return;
+  const d = a.getBoundingClientRect().top - anclaTop;
+  if(Math.abs(d) > 1) window.scrollBy(0, d);
+  anclaTop = a.getBoundingClientRect().top;
+}).observe(document.getElementById('app'), { childList: true, subtree: true, characterData: true });
+/* Mientras se escribe: la barra de arriba deja de estar fija (en el iPhone, una
+   barra fija con el teclado abierto hace saltar la página al escribir). */
+function actualizarModoEscritura(){
+  document.body.classList.toggle('escribiendo', escribiendoEnCampo());
+  medirAncla();
+}
+document.addEventListener('focusin', actualizarModoEscritura);
+document.addEventListener('focusout', ()=>setTimeout(actualizarModoEscritura, 250));
 document.addEventListener('focusout', ()=>{
   if(!renderAplazado) return;
   setTimeout(()=>{ // deja terminar el toque (p. ej. en un botón) antes de redibujar
@@ -3404,6 +3429,7 @@ render = function(){
 };
 function ponerBotonesBorrar(){
   document.querySelectorAll('#app input[type=text]').forEach(inp=>{
+    if(!inp.hasAttribute('autocorrect')){ inp.setAttribute('autocorrect', 'off'); inp.spellcheck = false; } // códigos: que el iPhone no los "corrija"
     if(inp.parentElement.classList.contains('clr-wrap')) return;
     const w = document.createElement('span'); w.className = 'clr-wrap';
     inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
