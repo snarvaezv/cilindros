@@ -1296,7 +1296,7 @@ const WIZ_STEPS = [
   {
     title:'Mezcla y resistencia',
     summary:()=> [draft.codigoMezcla||'sin mezcla', draft.resistenciaNominalMpa ? draft.resistenciaNominalMpa+' MPa' : ''].filter(Boolean).join(' · '),
-    valid:()=> '',
+    valid:()=> mezclaMuyLarga(draft.codigoMezcla) ? textoMezclaLarga(draft.codigoMezcla) + ' Acórtalo.' : '',
     body:()=>{
       const mezclas = Object.keys(state.mezclas).slice(0,8);
       return `
@@ -1310,6 +1310,7 @@ const WIZ_STEPS = [
         <textarea id="fMezcla" rows="1" class="una-linea" enterkeyhint="done" placeholder="Buscar o escribir…" autocomplete="off">${mezclas.includes(draft.codigoMezcla)?'':escapeHtml(draft.codigoMezcla)}</textarea>
         <div class="ac-dropdown" id="fMezcla_dd"></div>
       </div>
+      <div id="mezclaLargo">${htmlLargoMezcla(draft.codigoMezcla)}</div>
       <div class="wiz-sub">Resistencia (MPa)</div>
       <input type="number" id="fResistencia" value="${draft.resistenciaNominalMpa}" placeholder="Ej: 28" inputmode="decimal">`;
     }
@@ -1757,6 +1758,7 @@ function renderExportCard(){
           <div class="foto-status foto-error" style="margin:0 0 9px;">${avisoFechaRecoleccion(g.fecha)}
             <button type="button" class="btn btn-outline btn-sm" data-mover-fecha="${g.fecha}">Pasar al ${fmtDateHuman(fechaMinimaRecoleccion())}</button></div>` : ''}
         ${g.items.map(m=>{ const h = avisosFalloHtml(m, m.id); return h ? `<div class="fallo-muestra"><b>Muestra #${escapeHtml(m.numeroMuestra||'?')}</b>${h}</div>` : ''; }).join('')}
+        ${g.items.filter(m=>mezclaMuyLarga(m.codigoMezcla)).map(m=>`<div class="foto-status foto-error" style="margin:0 0 9px;"><b>Muestra #${escapeHtml(m.numeroMuestra||'?')}:</b> ${textoMezclaLarga(m.codigoMezcla)} Edítala y acórtalo; si no, SGS rechaza el archivo.</div>`).join('')}
         <div class="btn-row">
           <button class="btn btn-primary btn-sm" data-descargar-fecha="${g.fecha}" style="flex:1;">⬇ Descargar Excel</button>
           <button class="btn btn-outline btn-sm" data-copiar-fecha="${g.fecha}">📋 Copiar filas</button>
@@ -2257,7 +2259,11 @@ function bindAutocomplete(inputId, ddId, optionsGetter, callbacks){
     const all = optionsGetter();
     const matches = q ? all.filter(o=>o.toLowerCase().includes(q.toLowerCase())).slice(0,maxShow) : all.slice(0,maxShow);
     if(!matches.length){
-      dd.innerHTML = q ? `<div class="ac-empty">Sin coincidencias — se guardará "${escapeHtml(q)}" tal cual escrito.</div>` : `<div class="ac-empty">Empieza a escribir para buscar.</div>`;
+      dd.innerHTML = q
+        ? (inputId === 'fMezcla' && mezclaMuyLarga(q)
+            ? `<div class="ac-empty">Sin coincidencias. Este código tiene ${q.length} caracteres y SGS acepta hasta ${MAX_MEZCLA}: acórtalo (mira abajo).</div>`
+            : `<div class="ac-empty">Sin coincidencias — se guardará "${escapeHtml(q)}" tal cual escrito.</div>`)
+        : `<div class="ac-empty">Empieza a escribir para buscar.</div>`;
     }else{
       dd.innerHTML = matches.map(m=>`<div class="ac-option" data-val="${escapeHtml(m)}">${highlightMatch(m,q)}</div>`).join('');
     }
@@ -2294,7 +2300,7 @@ function learnFromMuestra(m){
     state.concreteras.push(m.concretera);
     persist('concreteras');
   }
-  if(m.codigoMezcla && !state.mezclas[m.codigoMezcla]){
+  if(m.codigoMezcla && !state.mezclas[m.codigoMezcla] && !mezclaMuyLarga(m.codigoMezcla)){
     state.mezclas[m.codigoMezcla] = {
       resistencia: Number(m.resistenciaNominalMpa)||'', tipoMaterial: m.tipoMaterial, dimension: m.codigoDimension
     };
@@ -2579,6 +2585,27 @@ function rasgosMezcla(texto, esCatalogo){
   r.as = esCatalogo ? (enPulg || enCm) : (enCm || enPulg);
   if((m = T.match(/(\d{1,2})\s*D[I1]AS/))) r.dias = Number(m[1]);
   return r;
+}
+/* Largo máximo del código de mezcla que acepta la plataforma de SGS al subir
+   la solicitud. Comprobado: con 49 caracteres sube, con 54 no. */
+const MAX_MEZCLA = 50;
+function mezclaMuyLarga(txt){ return String(txt||'').trim().length > MAX_MEZCLA; }
+function textoMezclaLarga(txt){
+  return `El código de mezcla tiene ${String(txt||'').trim().length} caracteres y SGS acepta hasta ${MAX_MEZCLA}.`;
+}
+/* Contador bajo la caja de la mezcla; si se pasa, propone el código corto del catálogo. */
+function htmlLargoMezcla(txt){
+  txt = String(txt||'').trim();
+  if(txt.length < MAX_MEZCLA - 10) return '';
+  if(!mezclaMuyLarga(txt)) return `<p class="wiz-help" style="margin:6px 0 0;">${txt.length} / ${MAX_MEZCLA} caracteres</p>`;
+  const corto = mezclaDelCatalogo(txt);
+  return `<div class="foto-status foto-error" style="margin:8px 0 0;">⚠ ${txt.length} / ${MAX_MEZCLA} caracteres: SGS no deja subir códigos de más de ${MAX_MEZCLA}. Acórtalo${corto && corto !== txt && !mezclaMuyLarga(corto) ? ' o usa el del catálogo:' : '.'}
+    ${corto && corto !== txt && !mezclaMuyLarga(corto) ? `<button type="button" class="wiz-btn plain" data-usar-mezcla="${escapeHtml(corto)}" style="margin-top:8px; white-space:normal;">Usar «${escapeHtml(corto)}»</button>` : ''}</div>`;
+}
+function actualizarLargoMezcla(){
+  const box = document.getElementById('mezclaLargo'); if(!box) return;
+  const fm = document.getElementById('fMezcla');
+  box.innerHTML = htmlLargoMezcla(fm && fm.value.trim() ? fm.value : draft.codigoMezcla);
 }
 /* Código de mezcla del catálogo que corresponde a lo leído en la remisión:
    misma resistencia y lo más parecido en tamaño máximo, asentamiento y días.
@@ -3212,6 +3239,7 @@ function bindEvents(){
       syncDraftFromDOM();
       if(!draft.numeroMuestra.trim()){ showToast('Falta el número de muestra.'); return; }
       if(!draft.concretera.trim()){ showToast('Falta la concretera.'); return; }
+      if(mezclaMuyLarga(draft.codigoMezcla)){ showToast(textoMezclaLarga(draft.codigoMezcla) + ' Acórtalo antes de guardar.'); return; }
       const total = AGE_FIELDS.reduce((s,f)=>s+(Number(draft[f.key])||0),0) + (Number(draft.cantidadOtroDia)||0);
       if(total<=0){ showToast('Agrega al menos un cilindro por edad.'); return; }
       const errOtro = validarOtroDia();
@@ -3279,12 +3307,19 @@ function bindEvents(){
   function itemsParaFecha(fecha){
     return activeMuestras().filter(m => (m.fechaRecoleccion || 'sin-fecha') === fecha);
   }
+  function mezclasLargasEn(items){ // true si hay que corregir antes de sacar el Excel
+    const largas = items.filter(m=>mezclaMuyLarga(m.codigoMezcla));
+    if(!largas.length) return false;
+    showToast(`Muestra${largas.length>1?'s':''} ${largas.map(m=>'#'+(m.numeroMuestra||'?')).join(', ')}: el código de mezcla pasa de ${MAX_MEZCLA} caracteres y SGS no lo acepta. Edítala${largas.length>1?'s':''} y acórtalo.`);
+    return true;
+  }
   app.querySelectorAll('[data-descargar-fecha]').forEach(btn=>{
     btn.addEventListener('click', async ()=>{
       if(!puedeSolicitar()){ showToast(acceso.rechazada ? 'El Sheet de la obra rechazó la clave: corrígela en Configuración para generar la solicitud.' : 'Para generar la solicitud, este celular necesita una clave válida (identifica quién solicita).'); return; }
       const fecha = btn.dataset.descargarFecha;
       const items = itemsParaFecha(fecha);
       if(!items.length) return;
+      if(mezclasLargasEn(items)) return;
       btn.disabled = true;
       try{
         const blob = await generarExcelDesdePlantilla(items);
@@ -3303,6 +3338,7 @@ function bindEvents(){
       if(!puedeSolicitar()){ showToast(acceso.rechazada ? 'El Sheet de la obra rechazó la clave: corrígela en Configuración para generar la solicitud.' : 'Para generar la solicitud, este celular necesita una clave válida (identifica quién solicita).'); return; }
       const items = itemsParaFecha(btn.dataset.copiarFecha);
       if(!items.length) return;
+      if(mezclasLargasEn(items)) return;
       copyTSVToClipboard(buildExportRows(items));
     });
   });
@@ -3458,6 +3494,7 @@ document.addEventListener('input', e=>{
   }
   ajustarAlto(t);
 });
+document.addEventListener('input', e=>{ if(e.target.id === 'fMezcla') actualizarLargoMezcla(); });
 document.addEventListener('keydown', e=>{ // "Listo"/Enter cierra el teclado en vez de saltar de línea
   if(e.key === 'Enter' && e.target.classList && e.target.classList.contains('una-linea')){ e.preventDefault(); e.target.blur(); }
 });
@@ -3548,6 +3585,12 @@ document.getElementById('app').addEventListener('click', async (e)=>{
       m.updatedAt = Date.now(); persist('muestras'); render(); syncPush(true);
       showToast(`Muestra #${m.numeroMuestra}: cambiado a día ${edad}. Descarga de nuevo el Excel.`);
     }else showToast('"Otro día" ya tiene otra edad: edita la muestra a mano.');
+  }else if(e.target.closest('[data-usar-mezcla]')){
+    syncDraftFromDOM();
+    const corto = e.target.closest('[data-usar-mezcla]').dataset.usarMezcla;
+    draft.codigoMezcla = corto; autofillFromMezcla(corto);
+    showToast('Código de mezcla cambiado al del catálogo.');
+    render();
   }else if(e.target.closest('[data-ocr-aplicar]')){
     aplicarDatosOcr();
   }else if(e.target.closest('[data-ocr-descartar]')){
@@ -3593,6 +3636,10 @@ setInterval(()=>{
 window.addEventListener('online', ()=>procesarFotosPendientes());
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') procesarFotosPendientes(); });
 setInterval(()=>{ if(Object.keys(fotoPendientes).length && navigator.onLine !== false) procesarFotosPendientes(); }, 45000);
+(function quitarMezclasMuyLargas(){ // SGS no las acepta: que no salgan como sugerencia
+  const largas = Object.keys(state.mezclas).filter(k=>mezclaMuyLarga(k) && !MEZCLAS_SEED[k]);
+  if(largas.length){ largas.forEach(k=>delete state.mezclas[k]); persist('mezclas'); }
+})();
 (function limpiarMezclasConLetras(){
   const viejas = Object.keys(state.mezclas).filter(k=>/\b(DOS|TRES|CUATRO|CINCO|SEIS|SIETE|OCHO|NUEVE|DIEZ)\s+MIL\b/.test(normTxt(k)) && !MEZCLAS_SEED[k]);
   if(viejas.length){ viejas.forEach(k=>delete state.mezclas[k]); persist('mezclas'); }
