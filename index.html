@@ -136,6 +136,9 @@
     outline:none; border-color:var(--orange); box-shadow:0 0 0 3px var(--orange-soft);
   }
   textarea{resize:vertical; min-height:56px;}
+  /* cajas que muestran todo el texto (crecen hacia abajo en vez de correrse de lado):
+     así se ve completo y el cursor se mueve fácil con la barra espaciadora */
+  textarea.una-linea{resize:none; overflow:hidden; min-height:0; line-height:1.35; display:block; white-space:pre-wrap; overflow-wrap:anywhere;}
   .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
   .row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;}
   @media (max-width:480px){ .row3{grid-template-columns:1fr 1fr;} }
@@ -319,7 +322,7 @@
 
   /* ✕ para borrar de un toque el texto de una caja (aparece solo si hay texto) */
   .clr-wrap{position:relative; display:block;}
-  .clr-wrap > input{padding-right:46px !important;}
+  .clr-wrap > input, .clr-wrap > textarea{padding-right:46px !important;}
   .clr-btn{position:absolute; right:2px; top:50%; transform:translateY(-50%); width:44px; height:44px;
     border:none; background:none; padding:0; cursor:pointer; display:none; align-items:center; justify-content:center;}
   .clr-btn span{display:flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%;
@@ -1121,7 +1124,7 @@ function renderFormCard(){
       </label>
       <label class="field">
         <span class="lbl">N.º de remisión</span>
-        <input type="text" id="fRemision" value="${escapeHtml(draft.numeroRemision)}" placeholder="Ej: FB250000091664">
+        <textarea id="fRemision" rows="1" class="una-linea" enterkeyhint="done" placeholder="Ej: FB250000091664">${escapeHtml(draft.numeroRemision)}</textarea>
       </label>
     </div>
     <div id="fotoStatusBox">${renderFotoRemisionBlock()}</div><div id="ocrBox">${renderOcrBlock()}</div>
@@ -1140,7 +1143,7 @@ function renderFormCard(){
     <label class="field">
       <span class="lbl">Localización</span>
       <div class="ac-wrap">
-        <input type="text" id="fLocalizacion" value="${escapeHtml(draft.localizacion)}" placeholder="Ej: PILA C2, A2 NIVEL XX" autocomplete="off">
+        <textarea id="fLocalizacion" rows="1" class="una-linea" enterkeyhint="done" placeholder="Ej: PILA C2, A2 NIVEL XX" autocomplete="off">${escapeHtml(draft.localizacion)}</textarea>
         <div class="ac-dropdown" id="fLocalizacion_dd"></div>
       </div>
     </label>
@@ -1158,7 +1161,7 @@ function renderFormCard(){
     <label class="field">
       <span class="lbl">Concretera</span>
       <div class="ac-wrap">
-        <input type="text" id="fConcretera" value="${escapeHtml(draft.concretera)}" placeholder="Escribe para buscar entre ${state.concreteras.length}+..." autocomplete="off">
+        <textarea id="fConcretera" rows="1" class="una-linea" enterkeyhint="done" placeholder="Escribe para buscar entre ${state.concreteras.length}+..." autocomplete="off">${escapeHtml(draft.concretera)}</textarea>
         <div class="ac-dropdown" id="fConcretera_dd"></div>
       </div>
       <div class="chipset" style="margin-top:7px;" id="chipsConcreteras">
@@ -1184,7 +1187,7 @@ function renderFormCard(){
     <label class="field">
       <span class="lbl">Código de mezcla</span>
       <div class="ac-wrap">
-        <input type="text" id="fMezcla" value="${escapeHtml(draft.codigoMezcla)}" placeholder="Buscar o escribir uno nuevo..." autocomplete="off">
+        <textarea id="fMezcla" rows="1" class="una-linea" enterkeyhint="done" placeholder="Buscar o escribir uno nuevo..." autocomplete="off">${escapeHtml(draft.codigoMezcla)}</textarea>
         <div class="ac-dropdown" id="fMezcla_dd"></div>
       </div>
     </label>
@@ -3172,8 +3175,27 @@ render = function(){
   ponerBotonesBorrar();
   actualizarOverlayClave();
 };
+/* Alto justo para mostrar todo el texto de una caja "una-linea". */
+function ajustarAlto(t){
+  if(!t || !t.classList || !t.classList.contains('una-linea')) return;
+  t.style.height = 'auto';
+  t.style.height = (t.scrollHeight + t.offsetHeight - t.clientHeight) + 'px';
+}
+document.addEventListener('input', e=>{
+  const t = e.target;
+  if(!t.classList || !t.classList.contains('una-linea')) return;
+  if(/[\r\n]/.test(t.value)){ // pegado con saltos de línea: es un solo dato
+    const pos = t.selectionStart; t.value = t.value.replace(/[\r\n]+/g, ' '); t.setSelectionRange(pos, pos);
+  }
+  ajustarAlto(t);
+});
+document.addEventListener('keydown', e=>{ // "Listo"/Enter cierra el teclado en vez de saltar de línea
+  if(e.key === 'Enter' && e.target.classList && e.target.classList.contains('una-linea')){ e.preventDefault(); e.target.blur(); }
+});
+window.addEventListener('resize', ()=>document.querySelectorAll('textarea.una-linea').forEach(ajustarAlto));
 function ponerBotonesBorrar(){
-  document.querySelectorAll('#app input[type=text]').forEach(inp=>{
+  document.querySelectorAll('#app input[type=text], #app textarea.una-linea').forEach(inp=>{
+    ajustarAlto(inp);
     if(!inp.hasAttribute('autocorrect')){ inp.setAttribute('autocorrect', 'off'); inp.spellcheck = false; } // códigos: que el iPhone no los "corrija"
     if(inp.parentElement.classList.contains('clr-wrap')) return;
     const w = document.createElement('span'); w.className = 'clr-wrap';
@@ -3190,7 +3212,7 @@ document.addEventListener('mousedown', e=>{ if(e.target.closest('.clr-btn')) e.p
 document.addEventListener('click', e=>{
   const b = e.target.closest('.clr-btn'); if(!b) return;
   e.preventDefault(); e.stopPropagation();
-  const inp = b.parentElement.querySelector('input'); if(!inp) return;
+  const inp = b.parentElement.querySelector('input, textarea'); if(!inp) return;
   inp.value = '';
   b.parentElement.classList.remove('tiene-texto');
   inp.focus();

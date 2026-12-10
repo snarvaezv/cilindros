@@ -136,6 +136,9 @@
     outline:none; border-color:var(--orange); box-shadow:0 0 0 3px var(--orange-soft);
   }
   textarea{resize:vertical; min-height:56px;}
+  /* cajas que muestran todo el texto (crecen hacia abajo en vez de correrse de lado):
+     así se ve completo y el cursor se mueve fácil con la barra espaciadora */
+  textarea.una-linea{resize:none; overflow:hidden; min-height:0; line-height:1.35; display:block; white-space:pre-wrap; overflow-wrap:anywhere;}
   .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
   .row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;}
   @media (max-width:480px){ .row3{grid-template-columns:1fr 1fr;} }
@@ -319,7 +322,7 @@
 
   /* ✕ para borrar de un toque el texto de una caja (aparece solo si hay texto) */
   .clr-wrap{position:relative; display:block;}
-  .clr-wrap > input{padding-right:46px !important;}
+  .clr-wrap > input, .clr-wrap > textarea{padding-right:46px !important;}
   .clr-btn{position:absolute; right:2px; top:50%; transform:translateY(-50%); width:44px; height:44px;
     border:none; background:none; padding:0; cursor:pointer; display:none; align-items:center; justify-content:center;}
   .clr-btn span{display:flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%;
@@ -449,6 +452,7 @@
     border-radius:10px; color:#000; background:#fff; min-height:64px;
   }
   .wiz textarea{font-size:19px; font-weight:500; min-height:90px;}
+  .wiz textarea.una-linea{font-size:24px; font-weight:700; min-height:64px; line-height:1.25;}
   .wiz input:focus, .wiz textarea:focus{border-color:#C2410C; box-shadow:0 0 0 4px #FED7AA;}
   .wiz input::placeholder, .wiz textarea::placeholder{color:#A9B4C2; font-weight:400;}
 
@@ -1269,7 +1273,7 @@ const WIZ_STEPS = [
     body:()=>`
       <p class="wiz-q">¿Cuál es el número de la remisión?</p>
       <p class="wiz-help">Está en el papel que entrega el mixer. <b>Tómale una foto</b>: la app intenta leerla y llenar los datos por ti.</p>
-      <input type="text" id="fRemision" value="${escapeHtml(draft.numeroRemision)}" placeholder="Ej: FB250000091664" autocomplete="off">
+      <textarea id="fRemision" rows="1" class="una-linea" enterkeyhint="done" placeholder="Ej: FB250000091664" autocomplete="off">${escapeHtml(draft.numeroRemision)}</textarea>
       <div class="wiz-sub">Foto de la remisión</div>
       <button type="button" class="wiz-foto-btn${draft.fotoRemisionUrl?' has-photo':''}" id="btnFotoRemision">
         ${cameraIconSvg(30)} ${draft.fotoRemisionUrl || fotoPendientes[draft.id] ? 'Foto lista · tomar otra' : 'Tomar foto y leer remisión'}
@@ -1289,7 +1293,7 @@ const WIZ_STEPS = [
       </div>
       <div class="wiz-sub">Otra concretera</div>
       <div class="ac-wrap">
-        <input type="text" id="fConcretera" value="${CONCRETERAS_FAVORITAS.includes(draft.concretera)?'':escapeHtml(draft.concretera)}" placeholder="Escribe para buscar…" autocomplete="off">
+        <textarea id="fConcretera" rows="1" class="una-linea" enterkeyhint="done" placeholder="Escribe para buscar…" autocomplete="off">${CONCRETERAS_FAVORITAS.includes(draft.concretera)?'':escapeHtml(draft.concretera)}</textarea>
         <div class="ac-dropdown" id="fConcretera_dd"></div>
       </div>`
   },
@@ -1307,7 +1311,7 @@ const WIZ_STEPS = [
       </div>
       <div class="wiz-sub">Otra mezcla</div>
       <div class="ac-wrap">
-        <input type="text" id="fMezcla" value="${mezclas.includes(draft.codigoMezcla)?'':escapeHtml(draft.codigoMezcla)}" placeholder="Buscar o escribir…" autocomplete="off">
+        <textarea id="fMezcla" rows="1" class="una-linea" enterkeyhint="done" placeholder="Buscar o escribir…" autocomplete="off">${mezclas.includes(draft.codigoMezcla)?'':escapeHtml(draft.codigoMezcla)}</textarea>
         <div class="ac-dropdown" id="fMezcla_dd"></div>
       </div>
       <div class="wiz-sub">Resistencia (MPa)</div>
@@ -1360,7 +1364,7 @@ const WIZ_STEPS = [
       <p class="wiz-q">¿Dónde se fundió?</p>
       <p class="wiz-help">Elemento y nivel. Ejemplo: PILA C2, LOSA NIVEL 5</p>
       <div class="ac-wrap">
-        <input type="text" id="fLocalizacion" value="${escapeHtml(draft.localizacion)}" placeholder="Escribe aquí…" autocomplete="off">
+        <textarea id="fLocalizacion" rows="1" class="una-linea" enterkeyhint="done" placeholder="Escribe aquí…" autocomplete="off">${escapeHtml(draft.localizacion)}</textarea>
         <div class="ac-dropdown" id="fLocalizacion_dd"></div>
       </div>
       ${recientes.length ? `<div class="wiz-sub">Usadas hace poco</div>
@@ -3444,8 +3448,27 @@ render = function(){
   ponerBotonesBorrar();
   actualizarOverlayClave();
 };
+/* Alto justo para mostrar todo el texto de una caja "una-linea". */
+function ajustarAlto(t){
+  if(!t || !t.classList || !t.classList.contains('una-linea')) return;
+  t.style.height = 'auto';
+  t.style.height = (t.scrollHeight + t.offsetHeight - t.clientHeight) + 'px';
+}
+document.addEventListener('input', e=>{
+  const t = e.target;
+  if(!t.classList || !t.classList.contains('una-linea')) return;
+  if(/[\r\n]/.test(t.value)){ // pegado con saltos de línea: es un solo dato
+    const pos = t.selectionStart; t.value = t.value.replace(/[\r\n]+/g, ' '); t.setSelectionRange(pos, pos);
+  }
+  ajustarAlto(t);
+});
+document.addEventListener('keydown', e=>{ // "Listo"/Enter cierra el teclado en vez de saltar de línea
+  if(e.key === 'Enter' && e.target.classList && e.target.classList.contains('una-linea')){ e.preventDefault(); e.target.blur(); }
+});
+window.addEventListener('resize', ()=>document.querySelectorAll('textarea.una-linea').forEach(ajustarAlto));
 function ponerBotonesBorrar(){
-  document.querySelectorAll('#app input[type=text]').forEach(inp=>{
+  document.querySelectorAll('#app input[type=text], #app textarea.una-linea').forEach(inp=>{
+    ajustarAlto(inp);
     if(!inp.hasAttribute('autocorrect')){ inp.setAttribute('autocorrect', 'off'); inp.spellcheck = false; } // códigos: que el iPhone no los "corrija"
     if(inp.parentElement.classList.contains('clr-wrap')) return;
     const w = document.createElement('span'); w.className = 'clr-wrap';
@@ -3462,7 +3485,7 @@ document.addEventListener('mousedown', e=>{ if(e.target.closest('.clr-btn')) e.p
 document.addEventListener('click', e=>{
   const b = e.target.closest('.clr-btn'); if(!b) return;
   e.preventDefault(); e.stopPropagation();
-  const inp = b.parentElement.querySelector('input'); if(!inp) return;
+  const inp = b.parentElement.querySelector('input, textarea'); if(!inp) return;
   inp.value = '';
   b.parentElement.classList.remove('tiene-texto');
   inp.focus();
