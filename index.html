@@ -19,12 +19,12 @@
     --orange-soft:#FFEDD5;
     --navy:#1E293B;
     --grey:#7A7C7B;
-    --border:#CBD5E1;
+    --border:#94A3B8;
     --bg:#F1F5F9;
     --surface:#FFFFFF;
     --surface-2:#F8FAFC;
     --text:#1E293B;
-    --text-muted:#64748B;
+    --text-muted:#334155;
     --green:#15803D;
     --green-soft:#DCFCE7;
     --red:#DC2626;
@@ -379,7 +379,8 @@
   .fallo-row.suave{border-color:var(--orange); background:var(--orange-soft); color:#7C2D12;}
   .fallo-muestra{margin:0 0 6px;}
   .fallo-muestra > b{display:block; font-size:13px; margin-bottom:4px;}
-  .ocr-box{border:2px solid var(--navy); border-radius:var(--radius-sm); padding:10px 12px; margin:-6px 0 12px; background:var(--surface);}
+  .ocr-box{border:2px solid var(--navy); border-radius:var(--radius-sm); padding:10px 12px; margin:0 0 12px; background:var(--surface);}
+  .wiz #ocrBox .foto-status{margin:0 0 12px;}
   .ocr-title{font-weight:800; font-size:14px; color:var(--navy); margin-bottom:6px;}
   .ocr-row{display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid var(--border); font-size:15px; cursor:pointer;}
   .ocr-row:last-of-type{border-bottom:none;}
@@ -406,6 +407,128 @@
   .btn-camera-frame.has-photo{ border-color:var(--green); color:var(--green); background:var(--green-soft); }
   .btn-camera-frame svg{ width:20px; height:20px; }
 
+
+  /* =========================================================
+     MODO PASO A PASO — letra grande y alto contraste
+     pensado para usarse a pleno sol en obra
+     ========================================================= */
+  .wiz{scroll-margin-top:96px;}
+  .wiz-progress{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px;}
+  .wiz-progress .wiz-count{font-size:16px; font-weight:800; color:#000;}
+  .wiz-progress .wiz-title-small{font-size:14px; font-weight:700; color:#334155;}
+  .wiz-bar{height:10px; background:#E2E8F0; border-radius:999px; overflow:hidden; margin-bottom:14px; border:1px solid #94A3B8;}
+  .wiz-bar > span{display:block; height:100%; background:#C2410C;}
+
+  .wiz.card{padding:12px;}
+  .wiz-done{margin-bottom:12px;}
+  .wiz-done > summary{
+    list-style:none; cursor:pointer; padding:12px 14px; border:2px solid #15803D; background:#F0FDF4;
+    border-radius:10px; font-size:17px; font-weight:800; color:#14532D;
+  }
+  .wiz-done > summary::-webkit-details-marker{display:none;}
+  .wiz-done[open] > summary{margin-bottom:6px;}
+  .wiz-done-row{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:10px 12px; border:2px solid #15803D; background:#F0FDF4; border-radius:10px;
+    margin-bottom:6px; font-size:16px; color:#000;
+  }
+  .wiz-done-row .wd-lbl{font-weight:700; color:#14532D; font-size:13px; text-transform:uppercase; letter-spacing:.03em;}
+  .wiz-done-row .wd-val{font-weight:800; word-break:break-word;}
+  .wiz-done-row button{
+    flex:none; border:2px solid #000; background:#fff; color:#000; font-weight:800;
+    font-size:15px; padding:8px 12px; border-radius:8px; cursor:pointer; font-family:var(--font);
+  }
+
+  .wiz-step{
+    background:#fff; border:3px solid #000; border-radius:14px; padding:16px 12px;
+  }
+  .wiz-q{font-size:25px; line-height:1.2; font-weight:800; color:#000; margin:0 0 6px;}
+  .wiz-help{font-size:17px; color:#1E293B; margin:0 0 16px; line-height:1.35;}
+  .wiz-sub{font-size:19px; font-weight:800; color:#000; margin:18px 0 8px;}
+
+  .wiz input[type=text], .wiz input[type=password], .wiz input[type=number], .wiz input[type=date],
+  .wiz input[type=time], .wiz textarea{
+    font-size:24px; font-weight:700; padding:16px 14px; border:3px solid #000;
+    border-radius:10px; color:#000; background:#fff; min-height:64px;
+  }
+  .wiz textarea{font-size:19px; font-weight:500; min-height:90px;}
+  .wiz textarea.una-linea{font-size:24px; font-weight:700; min-height:64px; line-height:1.25;}
+  .wiz input:focus, .wiz textarea:focus{border-color:#C2410C; box-shadow:0 0 0 4px #FED7AA;}
+  .wiz input::placeholder, .wiz textarea::placeholder{color:#A9B4C2; font-weight:400;}
+
+  .wiz-tiles{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .wiz-tiles.one{grid-template-columns:1fr;}
+  .wiz .chip.wiz-tile, .wiz .wiz-tile{
+    display:flex; align-items:center; justify-content:center; gap:8px; text-align:center;
+    min-height:68px; padding:12px 10px; border:3px solid #000; border-radius:12px;
+    background:#fff; color:#000; font-size:21px; font-weight:800; white-space:normal;
+    cursor:pointer; font-family:var(--font); line-height:1.15; width:100%;
+  }
+  .wiz .wiz-tile.preset{font-size:17px;}
+  .wiz .wiz-tile.small-text{font-size:17px; min-height:60px; justify-content:flex-start; text-align:left;}
+  .wiz .chip.wiz-tile.active, .wiz .wiz-tile.active{
+    background:#0F172A; border-color:#0F172A; color:#fff; box-shadow:0 0 0 4px #FDBA74;
+  }
+  .wiz .wiz-tile.active::before{content:"✓"; font-size:22px;}
+
+  .wiz-nav{display:flex; gap:10px; margin-top:20px;}
+  .wiz-btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    min-height:66px; border-radius:12px; font-family:var(--font);
+    font-size:21px; font-weight:800; cursor:pointer; padding:0 12px; text-decoration:none; white-space:nowrap;
+  }
+  .wiz-btn.next{flex:1; background:#C2410C; color:#fff; border:3px solid #9A3412;}
+  .wiz-btn.save{flex:1; background:#15803D; color:#fff; border:3px solid #14532D;}
+  .wiz-stack{display:grid; grid-template-columns:1fr; gap:10px;}
+  .wiz-nav.last{flex-direction:column-reverse;}
+  .wiz-nav.last .wiz-btn{width:100%;}
+  .wiz-btn.back{background:#fff; color:#000; border:3px solid #000; flex:none;}
+  .wiz-btn.plain{width:100%; background:#fff; color:#000; border:3px solid #000; margin-top:10px;}
+
+  .wiz-foto-btn{
+    display:flex; align-items:center; justify-content:center; gap:12px; width:100%;
+    min-height:80px; border:3px dashed #000; border-radius:12px; background:#F8FAFC;
+    color:#000; font-size:21px; font-weight:800; cursor:pointer; font-family:var(--font);
+  }
+  .wiz-foto-btn.has-photo{border-style:solid; border-color:#15803D; background:#F0FDF4; color:#14532D;}
+  .wiz .foto-status{font-size:16px; margin:10px 0 0;}
+
+  .wiz-mm{font-size:22px; font-weight:800; color:#000; margin-top:10px;}
+
+  .wiz-ages{display:grid; grid-template-columns:1fr; gap:8px;}
+  .wiz-age{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    border:3px solid #000; border-radius:12px; padding:8px 10px; background:#fff;
+  }
+  .wiz-age.has{background:#FFF7ED; border-color:#C2410C;}
+  .wiz-age .wa-lbl{font-size:21px; font-weight:800; color:#000;}
+  .wiz-age .wa-ctrl{display:flex; align-items:center; gap:10px;}
+  .wiz-age .wa-ctrl button{
+    width:56px; height:56px; border-radius:10px; border:3px solid #000; background:#fff;
+    font-size:30px; font-weight:800; line-height:1; color:#000; cursor:pointer; font-family:var(--font);
+  }
+  .wiz-age .wa-val{min-width:36px; text-align:center; font-size:28px; font-weight:800; color:#000;}
+  .wiz-age .wa-otro{display:flex; align-items:center; gap:8px;}
+  .wiz .wiz-age .wa-otro input{width:68px; min-height:52px; padding:6px; font-size:22px; text-align:center;}
+  .wiz-age.otro{gap:6px; padding:8px;}
+  .wiz-age.otro .wa-ctrl{gap:6px;}
+  .wiz-age.otro .wa-ctrl button{width:50px; height:50px;}
+  .wiz-age.otro .wa-val{min-width:28px;}
+  .wiz-total{
+    margin-top:14px; padding:14px; border-radius:12px; background:#0F172A; color:#fff;
+    font-size:22px; font-weight:800; text-align:center;
+  }
+
+  .wiz-review{border:2px solid #000; border-radius:12px; overflow:hidden;}
+  .wiz-review-row{display:flex; justify-content:space-between; gap:10px; padding:11px 12px; border-bottom:2px solid #CBD5E1; font-size:17px; color:#000;}
+  .wiz-review-row:last-child{border-bottom:none;}
+  .wiz-review-row .rv-l{font-weight:700; color:#334155;}
+  .wiz-review-row .rv-v{font-weight:800; text-align:right; word-break:break-word;}
+  .wiz-review-row button{border:none; background:none; color:#C2410C; font-weight:800; font-size:16px; text-decoration:underline; cursor:pointer; padding:0 0 0 6px; font-family:var(--font);}
+
+  .wiz .ac-option{font-size:19px; padding:14px;}
+  .wiz .ac-dropdown{position:static; margin-top:6px; border:2px solid #000;} /* no tapa los botones de abajo */
+
   @media (prefers-reduced-motion: reduce){
     *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
   }
@@ -419,7 +542,7 @@
     <div>
       <p class="brand-tag">WHEN YOU NEED TO BE SURE</p>
       <h1 class="brand-title">Registro de Cilindros</h1>
-      <p class="brand-sub">Solicitud de recolección · obra a obra, mixer a mixer</p>
+      <p class="brand-sub">Solicitud de recolección · paso a paso</p>
     </div>
     <div class="sgs-mark">SGS</div>
   </div>
@@ -870,7 +993,7 @@ function actualizarOverlayClave(){
 })();
 function ayudaDimension(){
   return draft.tipoMaterial === 'Concreto'
-    ? `<p class="card-hint" style="margin:8px 0 0;">¿Cilindros de 3"x6" (morteros)? Elige <b>Mortero</b> arriba: SGS solo acepta 3"x6" para mortero o grouting.</p>`
+    ? `<p class="wiz-help" style="margin:8px 0 0;">¿Cilindros de 3"x6" (morteros)? Elige <b>Mortero</b> arriba: SGS solo acepta 3"x6" para mortero o grouting.</p>`
     : '';
 }
 (function completarMezclasDeFabrica(){
@@ -890,8 +1013,9 @@ let fotoErrorLocal = null;   // {id, msg}: la foto no se pudo abrir/comprimir
 function render(){
   const app = document.getElementById('app');
   const scrollY = window.scrollY;
-  app.innerHTML = '<a href="paso-a-paso.html" style="display:block;text-align:center;margin:0 0 14px;padding:11px;border-radius:8px;border:1.5px dashed var(--orange);background:var(--orange-soft);color:var(--orange-dark);font-weight:700;text-decoration:none;">🧪 Probar el modo paso a paso (letra grande)</a>' + renderConfigCard() + renderCatalogosCard() + renderFormCard() +
-                   renderSummaryBar() + renderBuscadorCard() + renderListCard() + renderExportCard() + renderHistorialCard();
+  app.innerHTML = renderFormCard() +
+                   renderSummaryBar() + renderBuscadorCard() + renderListCard() + renderExportCard() + renderHistorialCard() +
+                   renderConfigCard() + renderCatalogosCard();
   bindEvents();
   window.scrollTo(0, scrollY);
 }
@@ -1101,153 +1225,295 @@ function renderFotoRemisionBlock(){
   }
   return '';
 }
-function renderFormCard(){
-  const dims = state.dimensiones[draft.tipoMaterial] || [];
-  const totalCil = AGE_FIELDS.reduce((s,f)=>s+(Number(draft[f.key])||0),0) + (Number(draft.cantidadOtroDia)||0);
-  return `
-  <section class="card">
-    <h2 style="justify-content:space-between;">
-      <span style="display:flex; align-items:center; gap:8px;"><span class="dot"></span>${editingId? 'Editar muestra' : 'Registrar muestra'}</span>
-      <button type="button" class="btn-camera-frame${draft.fotoRemisionUrl? ' has-photo':''}" id="btnFotoRemision" title="Foto de la remisión (la app intenta leerla)">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-          <circle cx="12" cy="13" r="4"></circle>
-        </svg>
+/* ---------- Formulario PASO A PASO ---------- */
+let wizStep = 0;
+
+function sugerirSiguienteNumero(){
+  const nums = state.muestras.filter(m=>!m.eliminado)
+    .map(m=>String(m.numeroMuestra||'').trim()).filter(s=>/^\d+$/.test(s));
+  if(!nums.length) return '';
+  const maxS = nums.reduce((a,b)=> Number(b)>Number(a) ? b : a);
+  return String(Number(maxS)+1).padStart(maxS.length,'0');
+}
+function wizTotalCil(){
+  return AGE_FIELDS.reduce((s,f)=>s+(Number(draft[f.key])||0),0) + (Number(draft.cantidadOtroDia)||0);
+}
+function wizAgesText(){
+  const parts = AGE_FIELDS.filter(f=>Number(draft[f.key])>0).map(f=>`${draft[f.key]} a ${f.label.toLowerCase()}`);
+  if(Number(draft.cantidadOtroDia)>0) parts.push(`${draft.cantidadOtroDia} a día ${draft.otroDia||'?'}`);
+  return parts.join(' · ');
+}
+function wizTile(attrs, label, active, extraClass){
+  return `<button type="button" class="chip wiz-tile ${extraClass||''} ${active?'active':''}" ${attrs}>${escapeHtml(label)}</button>`;
+}
+
+const WIZ_STEPS = [
+  {
+    title:'Número de muestra',
+    summary:()=> draft.numeroMuestra ? '#'+draft.numeroMuestra : '',
+    valid:()=> draft.numeroMuestra.trim() ? '' : 'Escribe el número de la muestra.',
+    body:()=>{
+      const sug = sugerirSiguienteNumero();
+      return `
+      <p class="wiz-q">¿Qué número tiene la muestra?</p>
+      <p class="wiz-help">Es el consecutivo que va escrito en los cilindros. Ejemplo: 032</p>
+      <input type="text" id="fNumeroMuestra" value="${escapeHtml(draft.numeroMuestra)}" placeholder="Ej: 032" inputmode="numeric" autocomplete="off">
+      ${sug && sug!==draft.numeroMuestra ? `<div class="wiz-sub">¿Es la que sigue?</div>
+        <div class="wiz-tiles one">${wizTile(`data-set-num="${escapeHtml(sug)}"`, 'Usar la #'+sug, false)}</div>` : ''}`;
+    }
+  },
+  {
+    title:'Remisión',
+    summary:()=> (draft.numeroRemision || 'sin número') + (fotoPendientes[draft.id] ? ' · 📷 foto por subir' : draft.fotoRemisionUrl ? ' · 📷 con foto' : ''),
+    valid:()=> '',
+    body:()=>`
+      <p class="wiz-q">¿Cuál es el número de la remisión?</p>
+      <p class="wiz-help">Está en el papel que entrega el mixer. <b>Tómale una foto</b>: la app intenta leerla y llenar los datos por ti.</p>
+      <textarea id="fRemision" rows="1" class="una-linea" enterkeyhint="done" placeholder="Ej: FB250000091664" autocomplete="off">${escapeHtml(draft.numeroRemision)}</textarea>
+      <div class="wiz-sub">Foto de la remisión</div>
+      <button type="button" class="wiz-foto-btn${draft.fotoRemisionUrl?' has-photo':''}" id="btnFotoRemision">
+        ${cameraIconSvg(30)} ${draft.fotoRemisionUrl || fotoPendientes[draft.id] ? 'Foto lista · tomar otra' : 'Tomar foto y leer remisión'}
       </button>
-    </h2>
-    <input type="file" id="fileFotoRemision" accept="image/*" style="display:none;">
-
-    <div class="row2">
-      <label class="field">
-        <span class="lbl">N.º de muestra</span>
-        <input type="text" id="fNumeroMuestra" value="${escapeHtml(draft.numeroMuestra)}" placeholder="Consecutivo del cilindrero, ej: 032" inputmode="numeric">
-      </label>
-      <label class="field">
-        <span class="lbl">N.º de remisión</span>
-        <textarea id="fRemision" rows="1" class="una-linea" enterkeyhint="done" placeholder="Ej: FB250000091664">${escapeHtml(draft.numeroRemision)}</textarea>
-      </label>
-    </div>
-    <div id="fotoStatusBox">${renderFotoRemisionBlock()}</div><div id="ocrBox">${renderOcrBlock()}</div>
-
-    <div class="row2">
-      <label class="field">
-        <span class="lbl">Fecha de fundida</span>
-        <input type="date" id="fFecha" value="${draft.fechaFundida}">
-      </label>
-      <label class="field">
-        <span class="lbl">Hora de toma</span>
-        <input type="time" id="fHora" value="${draft.horaToma}">
-      </label>
-    </div>
-
-    <label class="field">
-      <span class="lbl">Localización</span>
+      <input type="file" id="fileFotoRemision" accept="image/*" style="display:none;">
+      <div id="fotoStatusBox">${renderFotoRemisionBlock()}</div>`
+  },
+  {
+    title:'Concretera',
+    summary:()=> draft.concretera,
+    valid:()=> draft.concretera.trim() ? '' : 'Elige la concretera.',
+    body:()=>`
+      <p class="wiz-q">¿De qué concretera es el concreto?</p>
+      <p class="wiz-help">Toca una. Si no está, escríbela abajo.</p>
+      <div class="wiz-tiles" id="chipsConcreteras">
+        ${CONCRETERAS_FAVORITAS.map(c=>wizTile(`data-concretera="${escapeHtml(c)}"`, c, draft.concretera===c)).join('')}
+      </div>
+      <div class="wiz-sub">Otra concretera</div>
       <div class="ac-wrap">
-        <textarea id="fLocalizacion" rows="1" class="una-linea" enterkeyhint="done" placeholder="Ej: PILA C2, A2 NIVEL XX" autocomplete="off">${escapeHtml(draft.localizacion)}</textarea>
-        <div class="ac-dropdown" id="fLocalizacion_dd"></div>
-      </div>
-    </label>
-
-    <label class="field">
-      <span class="lbl">Fecha de recolección de esta muestra</span>
-      <input type="date" id="fFechaRecoleccionMuestra" value="${draft.fechaRecoleccion}">
-      <div class="card-hint" style="margin:6px 0 0;">
-        ${avisoFechaRecoleccion(draft.fechaRecoleccion)}
-      </div>
-      <div class="card-hint reloj-recoleccion" style="margin:4px 0 0;">${textoReloj()}
-      </div>
-    </label>
-
-    <label class="field">
-      <span class="lbl">Concretera</span>
-      <div class="ac-wrap">
-        <textarea id="fConcretera" rows="1" class="una-linea" enterkeyhint="done" placeholder="Escribe para buscar entre ${state.concreteras.length}+..." autocomplete="off">${escapeHtml(draft.concretera)}</textarea>
+        <textarea id="fConcretera" rows="1" class="una-linea" enterkeyhint="done" placeholder="Escribe para buscar…" autocomplete="off">${CONCRETERAS_FAVORITAS.includes(draft.concretera)?'':escapeHtml(draft.concretera)}</textarea>
         <div class="ac-dropdown" id="fConcretera_dd"></div>
+      </div>`
+  },
+  {
+    title:'Mezcla y resistencia',
+    summary:()=> [draft.codigoMezcla||'sin mezcla', draft.resistenciaNominalMpa ? draft.resistenciaNominalMpa+' MPa' : ''].filter(Boolean).join(' · '),
+    valid:()=> '',
+    body:()=>{
+      const mezclas = Object.keys(state.mezclas).slice(0,8);
+      return `
+      <p class="wiz-q">¿Qué mezcla es?</p>
+      <p class="wiz-help">Está en la remisión. Toca una o escríbela.</p>
+      <div class="wiz-tiles one">
+        ${mezclas.map(m=>wizTile(`data-mezcla="${escapeHtml(m)}"`, m, draft.codigoMezcla===m, 'small-text')).join('')}
       </div>
-      <div class="chipset" style="margin-top:7px;" id="chipsConcreteras">
-        ${CONCRETERAS_FAVORITAS.map(c=>`<button type="button" class="chip small ${draft.concretera===c?'active':''}" data-concretera="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('')}
-      </div>
-    </label>
-
-    <label class="field">
-      <span class="lbl">Tipo de material</span>
-      <div class="chipset" id="chipsTipoMaterial">
-        ${TIPOS_MATERIAL.map(t=>`<button type="button" class="chip ${draft.tipoMaterial===t?'active':''}" data-tipo="${t}">${t}</button>`).join('')}
-      </div>
-    </label>
-
-    <label class="field">
-      <span class="lbl">Dimensión del cilindro</span>
-      <div class="chipset" id="chipsDimension">
-        ${dims.map(d=>`<button type="button" class="chip ${draft.codigoDimension===d?'active':''}" data-dim="${escapeHtml(d)}">${escapeHtml(d)}</button>`).join('')}
-      </div>
-      ${ayudaDimension()}
-    </label>
-
-    <label class="field">
-      <span class="lbl">Código de mezcla</span>
+      <div class="wiz-sub">Otra mezcla</div>
       <div class="ac-wrap">
-        <textarea id="fMezcla" rows="1" class="una-linea" enterkeyhint="done" placeholder="Buscar o escribir uno nuevo..." autocomplete="off">${escapeHtml(draft.codigoMezcla)}</textarea>
+        <textarea id="fMezcla" rows="1" class="una-linea" enterkeyhint="done" placeholder="Buscar o escribir…" autocomplete="off">${mezclas.includes(draft.codigoMezcla)?'':escapeHtml(draft.codigoMezcla)}</textarea>
         <div class="ac-dropdown" id="fMezcla_dd"></div>
       </div>
-    </label>
+      <div class="wiz-sub">Resistencia (MPa)</div>
+      <input type="number" id="fResistencia" value="${draft.resistenciaNominalMpa}" placeholder="Ej: 28" inputmode="decimal">`;
+    }
+  },
+  {
+    title:'Material y tamaño',
+    summary:()=> `${draft.tipoMaterial} · ${draft.codigoDimension}`,
+    valid:()=> draft.codigoDimension ? '' : 'Elige el tamaño del cilindro.',
+    body:()=>{
+      const dims = state.dimensiones[draft.tipoMaterial] || [];
+      return `
+      <p class="wiz-q">¿Qué material es?</p>
+      <p class="wiz-help">Si elegiste una mezcla conocida, ya viene marcado. Revisa que esté bien.</p>
+      <div class="wiz-tiles" id="chipsTipoMaterial">
+        ${TIPOS_MATERIAL.map(t=>wizTile(`data-tipo="${t}"`, t, draft.tipoMaterial===t)).join('')}
+      </div>
+      <div class="wiz-sub">¿De qué tamaño es el cilindro?</div>
+      <div class="wiz-tiles" id="chipsDimension">
+        ${dims.map(d=>wizTile(`data-dim="${escapeHtml(d)}"`, d, draft.codigoDimension===d)).join('')}
+      </div>
+      ${ayudaDimension()}`;
+    }
+  },
+  {
+    title:'Asentamiento',
+    summary:()=> draft.asentamientoMm ? `${draft.asentamientoPulgadas ? draft.asentamientoPulgadas+'" = ' : ''}${draft.asentamientoMm} mm` : 'sin dato',
+    valid:()=> '',
+    body:()=>`
+      <p class="wiz-q">¿Cuánto dio el asentamiento?</p>
+      <p class="wiz-help">En pulgadas. La app lo pasa sola a milímetros.</p>
+      <div class="wiz-tiles">
+        ${[4,5,6,7,8].map(p=>wizTile(`data-asent="${p}"`, p+' pulgadas', String(draft.asentamientoPulgadas)===String(p), 'preset')).join('')}
+      </div>
+      <div class="wiz-sub">Otro valor (pulgadas)</div>
+      <input type="number" id="fAsentamientoPulgadas" value="${draft.asentamientoPulgadas!==undefined && draft.asentamientoPulgadas!==null ? draft.asentamientoPulgadas : ''}" placeholder="Ej: 6.5" inputmode="decimal" step="0.25">
+      <div class="wiz-sub">En milímetros</div>
+      <input type="number" id="fAsentamiento" value="${draft.asentamientoMm}" placeholder="Ej: 150" inputmode="decimal">
+      <div class="wiz-sub">Foto del asentamiento (opcional)</div>
+      ${renderBotonFotoAsent()}`
+  },
+  {
+    title:'Localización',
+    summary:()=> draft.localizacion || 'sin localización',
+    valid:()=> '',
+    body:()=>{
+      const recientes = state.localizaciones.slice(0,6);
+      return `
+      <p class="wiz-q">¿Dónde se fundió?</p>
+      <p class="wiz-help">Elemento y nivel. Ejemplo: PILA C2, LOSA NIVEL 5</p>
+      <div class="ac-wrap">
+        <textarea id="fLocalizacion" rows="1" class="una-linea" enterkeyhint="done" placeholder="Escribe aquí…" autocomplete="off">${escapeHtml(draft.localizacion)}</textarea>
+        <div class="ac-dropdown" id="fLocalizacion_dd"></div>
+      </div>
+      ${recientes.length ? `<div class="wiz-sub">Usadas hace poco</div>
+        <div class="wiz-tiles one">${recientes.map(l=>wizTile(`data-loc="${escapeHtml(l)}"`, l, draft.localizacion===l, 'small-text')).join('')}</div>` : ''}`;
+    }
+  },
+  {
+    title:'Cilindros',
+    summary:()=> wizAgesText() ? `${wizTotalCil()} cilindros (${wizAgesText()})` : '',
+    valid:()=> wizTotalCil()<=0 ? 'Pon al menos un cilindro.' : validarOtroDia(),
+    body:()=>`
+      <p class="wiz-q">¿Cuántos cilindros y a qué edad?</p>
+      <p class="wiz-help">Toca una opción rápida, o usa los botones + y –.</p>
+      <div class="wiz-tiles">
+        <button type="button" class="wiz-tile preset" id="preset728">3 a 7 días<br>3 a 28 días</button>
+        <button type="button" class="wiz-tile preset" id="presetTresTresTres">3 a 7 · 3 a 14<br>3 a 28 días</button>
+        <button type="button" class="wiz-tile preset" id="preset3728">3 a 3 · 3 a 7<br>3 a 28 días</button>
+        <button type="button" class="wiz-tile preset" id="preset31428">3 a 3 · 3 a 14<br>3 a 28 días</button>
+        <button type="button" class="wiz-tile preset" id="presetTestigo28">Fallo: 3 testigos a 28</button>
+        <button type="button" class="wiz-tile preset" id="presetTestigo2856">3 testigos a 56</button>
+      </div>
+      <div class="wiz-sub">Cantidad por edad</div>
+      <div class="wiz-ages">
+        ${AGE_FIELDS.map(f=>{ const v = Number(draft[f.key])||0; return `
+          <div class="wiz-age ${v>0?'has':''}">
+            <span class="wa-lbl">${f.label}</span>
+            <span class="wa-ctrl">
+              <button type="button" data-age-dec="${f.key}" aria-label="Quitar uno">–</button>
+              <span class="wa-val">${v}</span>
+              <button type="button" data-age-inc="${f.key}" aria-label="Agregar uno">+</button>
+            </span>
+          </div>`; }).join('')}
+      </div>
+      <div class="wiz-sub">¿Otra edad? Ejemplo: 90 días</div>
+      <div class="wiz-age otro ${Number(draft.cantidadOtroDia)>0?'has':''}">
+        <label class="wa-lbl wa-otro">Día
+          <input type="number" id="fOtroDia" value="${escapeHtml(String(draft.otroDia||''))}" placeholder="90" inputmode="numeric" min="1">
+        </label>
+        <span class="wa-ctrl">
+          <button type="button" data-otro-dec aria-label="Quitar uno">–</button>
+          <span class="wa-val">${Number(draft.cantidadOtroDia)||0}</span>
+          <button type="button" data-otro-inc aria-label="Agregar uno">+</button>
+        </span>
+      </div>
+      <button type="button" class="wiz-btn plain" id="presetClear">Borrar cantidades</button>
+      ${avisosFalloHtml(draft)}
+      <div class="wiz-total">🧱 Total: ${wizTotalCil()} cilindros</div>`
+  },
+  {
+    title:'Revisar y guardar',
+    summary:()=> '',
+    valid:()=> '',
+    body:()=>`
+      <p class="wiz-q">Revisa y guarda</p>
+      <p class="wiz-help">Si algo está mal, toca "Cambiar".</p>
+      <div class="wiz-review">
+        ${WIZ_STEPS.slice(0,-1).map((s,i)=>`
+          <div class="wiz-review-row"><span class="rv-l">${s.title}</span>
+            <span class="rv-v">${escapeHtml(s.summary()||'—')}<button type="button" data-wiz-go="${i}">Cambiar</button></span></div>`).join('')}
+      </div>
+      <div class="wiz-sub">Fecha y hora en que se tomó</div>
+      <div class="wiz-stack">
+        <input type="date" id="fFecha" value="${draft.fechaFundida}">
+        <input type="time" id="fHora" value="${draft.horaToma}">
+      </div>
+      <div class="wiz-sub">Fecha de recolección</div>
+      <input type="date" id="fFechaRecoleccionMuestra" value="${draft.fechaRecoleccion}">
+      <p class="wiz-help" style="margin:6px 0 0;">${avisoFechaRecoleccion(draft.fechaRecoleccion)}</p>
+      <p class="wiz-help reloj-recoleccion" style="margin:6px 0 0;">${textoReloj()}</p>
+      ${avisosFalloHtml(draft)}
+      <div class="wiz-sub">Observaciones (opcional)</div>
+      <textarea id="fObsMuestra" placeholder="Notas de campo…">${escapeHtml(draft.observacionesMuestra)}</textarea>`
+  }
+];
+const WIZ_LAST = WIZ_STEPS.length - 1;
 
-    <label class="field">
-      <span class="lbl">Asentamiento en pulgadas (") — opcional</span>
-      <input type="number" id="fAsentamientoPulgadas" value="${draft.asentamientoPulgadas!==undefined && draft.asentamientoPulgadas!==null? draft.asentamientoPulgadas : ''}" placeholder='Ej: 6' inputmode="decimal" step="0.25">
-      <div class="card-hint" style="margin:6px 0 0;">Al escribir aquí, convierte y llena el campo en mm de abajo. El Excel de SGS siempre exporta en mm.</div>
-    </label>
-    <div class="row2">
-      <label class="field">
-        <span class="lbl">Asentamiento (mm)</span>
-        <input type="number" id="fAsentamiento" value="${draft.asentamientoMm}" placeholder="Ej: 150" inputmode="decimal">
-      </label>
-      <label class="field">
-        <span class="lbl">Resistencia nominal (MPa)</span>
-        <input type="number" id="fResistencia" value="${draft.resistenciaNominalMpa}" placeholder="Ej: 28" inputmode="decimal">
-      </label>
+function renderFormCard(){
+  const step = WIZ_STEPS[wizStep];
+  const pct = Math.round(((wizStep+1)/WIZ_STEPS.length)*100);
+  const done = WIZ_STEPS.slice(0, wizStep).map((s,i)=>`
+    <div class="wiz-done-row">
+      <div><div class="wd-lbl">✓ ${s.title}</div><div class="wd-val">${escapeHtml(s.summary()||'—')}</div></div>
+      <button type="button" data-wiz-go="${i}">Cambiar</button>
+    </div>`).join('');
+  const isLast = wizStep === WIZ_LAST;
+  return `
+  <section class="card wiz" id="wizCard">
+    <h2><span class="dot"></span>${editingId? 'Editar muestra' : 'Registrar muestra'}</h2>
+    <div class="wiz-progress">
+      <span class="wiz-count">Paso ${wizStep+1} de ${WIZ_STEPS.length}</span>
+      <span class="wiz-title-small">${step.title}</span>
     </div>
-    ${renderBotonFotoAsent()}
-
-    <div class="lbl" style="margin-bottom:7px;">Cilindros a ensayar por edad</div>
-    <div class="btn-row" style="margin-bottom:10px;">
-      <button type="button" class="chip small" id="preset728">3-3 (7-28)</button>
-      <button type="button" class="chip small" id="presetTresTresTres">3-3-3 (7-14-28)</button>
-      <button type="button" class="chip small" id="preset3728">3-3-3 (3-7-28)</button>
-      <button type="button" class="chip small" id="preset31428">3-3-3 (3-14-28)</button>
-      <button type="button" class="chip small" id="presetTestigo28">Fallo x 3 (28)</button>
-      <button type="button" class="chip small" id="presetTestigo2856">Testigos 3 (56)</button>
-      <button type="button" class="chip small" id="presetClear">Limpiar</button>
-    </div>
-    <div class="age-grid" id="ageGrid">
-      ${AGE_FIELDS.map(ageBoxHtml).join('')}
-    </div>
-    ${avisosFalloHtml(draft)}
-    <div class="row2">
-      <label class="field">
-        <span class="lbl">Otro día (n.º)</span>
-        <input type="number" id="fOtroDia" value="${draft.otroDia}" placeholder="Ej: 90">
-      </label>
-      <label class="field">
-        <span class="lbl">Cantidad para ese día</span>
-        <input type="number" id="fCantidadOtroDia" value="${draft.cantidadOtroDia}" placeholder="0">
-      </label>
-    </div>
-
-    <label class="field">
-      <span class="lbl">Observaciones de la muestra (opcional)</span>
-      <textarea id="fObsMuestra" placeholder="Notas de campo...">${escapeHtml(draft.observacionesMuestra)}</textarea>
-    </label>
-
-    <div style="display:flex; align-items:center; justify-content:space-between; margin:4px 0 12px;">
-      <span class="total-pill">🧱 Total cilindros: ${totalCil}</span>
-    </div>
-
-    <div class="btn-row">
-      <button class="btn btn-primary" id="btnAgregar" style="flex:1;">${editingId? 'Guardar cambios' : 'Agregar a la lista'}</button>
-      ${editingId? '<button class="btn btn-outline" id="btnCancelEdit">Cancelar</button>' : ''}
+    <div class="wiz-bar"><span style="width:${pct}%"></span></div>
+    ${isLast || !wizStep ? '' : `<details class="wiz-done">
+      <summary>✓ ${wizStep} ${wizStep===1?'dato listo':'datos listos'} · ver o cambiar</summary>
+      ${done}
+    </details>`}
+    <div id="ocrBox">${renderOcrBlock()}</div>
+    <div class="wiz-step">
+      ${step.body()}
+      <div class="wiz-nav${isLast?' last':''}">
+        ${wizStep>0 ? '<button type="button" class="wiz-btn back" data-wiz-prev>← Atrás</button>' : ''}
+        ${isLast
+          ? `<button type="button" class="wiz-btn save" id="btnAgregar">${editingId? '✓ Guardar cambios' : '✓ Guardar muestra'}</button>`
+          : '<button type="button" class="wiz-btn next" data-wiz-next>Siguiente →</button>'}
+      </div>
+      ${editingId? '<button type="button" class="wiz-btn plain" id="btnCancelEdit">Cancelar edición</button>' : ''}
     </div>
   </section>`;
+}
+
+function wizGo(n){
+  syncDraftFromDOM();
+  wizStep = Math.max(0, Math.min(WIZ_LAST, n));
+  render();
+  const card = document.getElementById('wizCard');
+  if(card) card.scrollIntoView({block:'start'});
+}
+function bindWizard(){
+  const app = document.getElementById('app');
+  app.querySelectorAll('[data-wiz-next]').forEach(btn=>btn.addEventListener('click', ()=>{
+    syncDraftFromDOM();
+    const err = WIZ_STEPS[wizStep].valid();
+    if(err){ showToast(err); return; }
+    wizGo(wizStep+1);
+  }));
+  app.querySelectorAll('[data-wiz-prev]').forEach(btn=>btn.addEventListener('click', ()=>wizGo(wizStep-1)));
+  app.querySelectorAll('[data-wiz-go]').forEach(btn=>btn.addEventListener('click', ()=>wizGo(Number(btn.dataset.wizGo))));
+  app.querySelectorAll('[data-set-num]').forEach(btn=>btn.addEventListener('click', ()=>{
+    draft.numeroMuestra = btn.dataset.setNum; render();
+  }));
+  app.querySelectorAll('[data-mezcla]').forEach(btn=>btn.addEventListener('click', ()=>{
+    syncDraftFromDOM(); draft.codigoMezcla = btn.dataset.mezcla; autofillFromMezcla(btn.dataset.mezcla); render();
+  }));
+  app.querySelectorAll('[data-asent]').forEach(btn=>btn.addEventListener('click', ()=>{
+    syncDraftFromDOM();
+    const p = Number(btn.dataset.asent);
+    draft.asentamientoPulgadas = p; draft.asentamientoMm = Math.round(p*25.4); render();
+  }));
+  app.querySelectorAll('[data-otro-inc],[data-otro-dec]').forEach(btn=>btn.addEventListener('click', ()=>{
+    syncDraftFromDOM();
+    const n = (Number(draft.cantidadOtroDia)||0) + (btn.hasAttribute('data-otro-inc') ? 1 : -1);
+    draft.cantidadOtroDia = Math.max(0, n);
+    render();
+  }));
+  app.querySelectorAll('[data-loc]').forEach(btn=>btn.addEventListener('click', ()=>{
+    syncDraftFromDOM(); draft.localizacion = btn.dataset.loc; render();
+  }));
+  // Concretera escrita a mano: solo reemplaza la elegida si el campo tiene algo
+  const fConcretera = document.getElementById('fConcretera');
+  if(fConcretera) fConcretera.addEventListener('input', ()=>{
+    app.querySelectorAll('#chipsConcreteras .wiz-tile').forEach(b=>b.classList.remove('active'));
+  });
 }
 
 /* ---------- Resumen ---------- */
@@ -1947,22 +2213,20 @@ function handleFileHistorico(file){
    FORM: sync DOM <-> draft, autofill, validación
    ========================================================= */
 function syncDraftFromDOM(){
-  const g = id => document.getElementById(id);
-  if(!g('fNumeroMuestra')) return;
-  draft.numeroMuestra = g('fNumeroMuestra').value;
-  draft.numeroRemision = g('fRemision').value;
-  draft.fechaFundida = g('fFecha').value || todayISO();
-  draft.horaToma = g('fHora').value || nowHHMM();
-  draft.localizacion = g('fLocalizacion').value;
-  draft.fechaRecoleccion = g('fFechaRecoleccionMuestra').value || suggestFechaRecoleccion(todayISO());
-  draft.concretera = g('fConcretera').value;
-  draft.codigoMezcla = g('fMezcla').value;
-  draft.asentamientoMm = g('fAsentamiento').value;
-  draft.asentamientoPulgadas = g('fAsentamientoPulgadas').value;
-  draft.resistenciaNominalMpa = g('fResistencia').value;
-  draft.otroDia = g('fOtroDia').value;
-  draft.cantidadOtroDia = g('fCantidadOtroDia').value;
-  draft.observacionesMuestra = g('fObsMuestra').value;
+  const map = {
+    fNumeroMuestra:'numeroMuestra', fRemision:'numeroRemision', fFecha:'fechaFundida', fHora:'horaToma',
+    fLocalizacion:'localizacion', fFechaRecoleccionMuestra:'fechaRecoleccion',
+    fAsentamiento:'asentamientoMm', fAsentamientoPulgadas:'asentamientoPulgadas',
+    fResistencia:'resistenciaNominalMpa', fOtroDia:'otroDia', fCantidadOtroDia:'cantidadOtroDia',
+    fObsMuestra:'observacionesMuestra'
+  };
+  Object.keys(map).forEach(id=>{ const el = document.getElementById(id); if(el) draft[map[id]] = el.value; });
+  // Concretera y mezcla: el campo de texto es "otra"; vacío = se queda la elegida con botón
+  const fc = document.getElementById('fConcretera'); if(fc && fc.value.trim()) draft.concretera = fc.value;
+  const fm = document.getElementById('fMezcla'); if(fm && fm.value.trim()) draft.codigoMezcla = fm.value;
+  if(!draft.fechaFundida) draft.fechaFundida = todayISO();
+  if(!draft.horaToma) draft.horaToma = nowHHMM();
+  if(!draft.fechaRecoleccion) draft.fechaRecoleccion = suggestFechaRecoleccion(todayISO());
 }
 /* "Otra edad": si hay cantidad, el día es obligatorio (y al revés) */
 function validarOtroDia(){
@@ -2418,6 +2682,7 @@ async function leerRemisionOCR(file, muestraId){
     }finally{ worker.terminate(); }
     if(!ocrEstado || ocrEstado.token !== token) return; // llegó otra foto o se cerró
     ocrEstado = { id: muestraId, token, estado: 'listo', datos };
+    if(wizStep !== 1) showToast('📄 Ya leí la remisión: revisa los datos arriba.');
   }catch(err){
     console.warn('leerRemisionOCR', err);
     if(!ocrEstado || ocrEstado.token !== token) return;
@@ -2475,7 +2740,8 @@ function aplicarDatosOcr(){
   if(marcados.has('asentamiento')){ draft.asentamientoMm = dt.asentamientoMm; draft.asentamientoPulgadas = dt.asentamientoPulgadas || ''; }
   ocrEstado = null;
   render();
-  showToast(marcados.size ? `Listo: ${marcados.size} dato${marcados.size===1?'':'s'} de la remisión. Revisa antes de guardar.` : 'No marcaste ningún dato.');
+  const nombres = camposOcr(dt).filter(c=>marcados.has(c.k)).map(c=>c.l.toLowerCase());
+  showToast(marcados.size ? `Llené: ${nombres.join(', ')}. Los verás en cada paso; revisa antes de guardar.` : 'No marcaste ningún dato.');
 }
 function actualizarOcrUI(){
   const ae = document.activeElement;
@@ -2741,6 +3007,7 @@ let verificandoObra = false;
 
 function bindEvents(){
   const app = document.getElementById('app');
+  bindWizard();
 
   /* ----- Config ----- */
   const cfgServicio = document.getElementById('cfgServicioEnvio');
@@ -2881,7 +3148,7 @@ function bindEvents(){
       if(!isNaN(pulgadas)){
         const mm = Math.round(pulgadas * 25.4);
         const mmInput = document.getElementById('fAsentamiento');
-        mmInput.value = mm;
+        if(mmInput) mmInput.value = mm;
         draft.asentamientoMm = mm;
       }
     });
@@ -2972,13 +3239,14 @@ function bindEvents(){
       draft = blankMuestra();
       editingId = null;
       fotoErrorLocal = null; ocrEstado = null;
+      wizStep = 0;
       render();
       syncPush();
     });
   }
   const btnCancelEdit = document.getElementById('btnCancelEdit');
   if(btnCancelEdit) btnCancelEdit.addEventListener('click', ()=>{
-    draft = blankMuestra(); editingId=null; fotoErrorLocal=null; render();
+    draft = blankMuestra(); editingId=null; fotoErrorLocal=null; wizStep=0; render();
   });
 
   /* ----- Lista: editar / eliminar ----- */
@@ -2989,8 +3257,9 @@ function bindEvents(){
       draft = { ...m };
       editingId = m.id;
       fotoErrorLocal = null;
+      wizStep = WIZ_LAST;
       render();
-      window.scrollTo({top:0, behavior:'smooth'});
+      const card = document.getElementById('wizCard'); if(card) card.scrollIntoView({block:'start', behavior:'smooth'});
     });
   });
   app.querySelectorAll('[data-del]').forEach(btn=>{
@@ -2999,7 +3268,7 @@ function bindEvents(){
       const idx = state.muestras.findIndex(x=>x.id===btn.dataset.del);
       if(idx>-1){ state.muestras[idx].eliminado = true; state.muestras[idx].updatedAt = Date.now(); }
       persist('muestras');
-      if(editingId===btn.dataset.del){ draft=blankMuestra(); editingId=null; }
+      if(editingId===btn.dataset.del){ draft=blankMuestra(); editingId=null; wizStep=0; }
       showToast('Muestra eliminada.');
       render();
       syncPush();
