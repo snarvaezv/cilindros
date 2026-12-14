@@ -527,6 +527,11 @@
   .wiz-review-row button{border:none; background:none; color:#C2410C; font-weight:800; font-size:16px; text-decoration:underline; cursor:pointer; padding:0 0 0 6px; font-family:var(--font);}
 
   .wiz .ac-option{font-size:19px; padding:14px;}
+  .ac-option.con-quitar{display:flex; align-items:center; gap:8px; padding-right:4px;}
+  .ac-option .ac-txt{flex:1; min-width:0;}
+  .ac-del{flex:0 0 auto; width:44px; height:44px; border:none; border-radius:50%; background:none; color:#94A3B8;
+    font-size:20px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center;}
+  .ac-del:active{background:#FEE2E2; color:var(--red);}
   .wiz .ac-dropdown{position:static; margin-top:6px; border:2px solid #000;} /* no tapa los botones de abajo */
 
   @media (prefers-reduced-motion: reduce){
@@ -996,8 +1001,22 @@ function ayudaDimension(){
     ? `<p class="wiz-help" style="margin:8px 0 0;">¿Cilindros de 3"x6" (morteros)? Elige <b>Mortero</b> arriba: SGS solo acepta 3"x6" para mortero o grouting.</p>`
     : '';
 }
+/* Mezclas que la persona quitó de las sugerencias con la ✕ (solo en este
+   celular). Las de fábrica quitadas no se vuelven a agregar solas; si se usa
+   de nuevo una mezcla quitada al guardar una muestra, vuelve a la lista. */
+const MEZCLAS_QUITADAS_KEY = 'sgs_cilindros_mezclas_quitadas_v1';
+let mezclasQuitadas = loadJSON(MEZCLAS_QUITADAS_KEY, []);
+function quitarMezclaDelCatalogo(codigo){
+  if(!state.mezclas[codigo]) return false;
+  if(!confirm(`¿Quitar esta mezcla de las sugerencias?\n\n${codigo}\n\nSolo se quita de la lista de este celular; las muestras ya registradas no cambian.`)) return false;
+  delete state.mezclas[codigo];
+  persist('mezclas');
+  if(!mezclasQuitadas.includes(codigo)){ mezclasQuitadas.push(codigo); saveJSON(MEZCLAS_QUITADAS_KEY, mezclasQuitadas); }
+  showToast('Mezcla quitada de las sugerencias.');
+  return true;
+}
 (function completarMezclasDeFabrica(){
-  const faltan = Object.keys(MEZCLAS_SEED).filter(k=>!state.mezclas[k]);
+  const faltan = Object.keys(MEZCLAS_SEED).filter(k=>!state.mezclas[k] && !mezclasQuitadas.includes(k));
   if(faltan.length){ faltan.forEach(k=>{ state.mezclas[k] = MEZCLAS_SEED[k]; }); persist('mezclas'); }
 })();
 
@@ -1263,6 +1282,21 @@ const WIZ_STEPS = [
     }
   },
   {
+    title:'Fecha y hora de toma',
+    summary:()=> draft.fechaFundida ? `${fechaLegible(draft.fechaFundida)}${draft.horaToma ? ' · ' + draft.horaToma : ''}` : '',
+    valid:()=> !draft.fechaFundida ? 'Pon la fecha en que se tomó la muestra.'
+             : draft.fechaFundida > todayISO() ? 'La fecha de toma no puede ser después de hoy.' : '',
+    body:()=>`
+      <p class="wiz-q">¿Cuándo se tomó la muestra?</p>
+      <p class="wiz-help">Fecha y hora en que se fundieron los cilindros. De aquí se cuentan los días de fallo.</p>
+      <div class="wiz-stack">
+        <input type="date" id="fFecha" value="${draft.fechaFundida}" max="${todayISO()}">
+        <input type="time" id="fHora" value="${draft.horaToma}">
+      </div>
+      ${draft.fechaFundida !== todayISO() || !draft.horaToma ? '' : `<p class="wiz-help" style="margin:8px 0 0;">Hoy. Si fue otro día u otra hora, cámbialo.</p>`}
+      <div class="wiz-tiles one" style="margin-top:12px;">${wizTile('data-toma-ahora', 'Usar hoy y la hora de ahora', false)}</div>`
+  },
+  {
     title:'Remisión',
     summary:()=> (draft.numeroRemision || 'sin número') + (fotoPendientes[draft.id] ? ' · 📷 foto por subir' : draft.fotoRemisionUrl ? ' · 📷 con foto' : ''),
     valid:()=> '',
@@ -1422,11 +1456,6 @@ const WIZ_STEPS = [
           <div class="wiz-review-row"><span class="rv-l">${s.title}</span>
             <span class="rv-v">${escapeHtml(s.summary()||'—')}<button type="button" data-wiz-go="${i}">Cambiar</button></span></div>`).join('')}
       </div>
-      <div class="wiz-sub">Fecha y hora en que se tomó</div>
-      <div class="wiz-stack">
-        <input type="date" id="fFecha" value="${draft.fechaFundida}">
-        <input type="time" id="fHora" value="${draft.horaToma}">
-      </div>
       <div class="wiz-sub">Fecha de recolección</div>
       <input type="date" id="fFechaRecoleccionMuestra" value="${draft.fechaRecoleccion}">
       <p class="wiz-help" style="margin:6px 0 0;">${avisoFechaRecoleccion(draft.fechaRecoleccion)}</p>
@@ -1506,6 +1535,9 @@ function bindWizard(){
     const n = (Number(draft.cantidadOtroDia)||0) + (btn.hasAttribute('data-otro-inc') ? 1 : -1);
     draft.cantidadOtroDia = Math.max(0, n);
     render();
+  }));
+  app.querySelectorAll('[data-toma-ahora]').forEach(btn=>btn.addEventListener('click', ()=>{
+    syncDraftFromDOM(); draft.fechaFundida = todayISO(); draft.horaToma = nowHHMM(); render();
   }));
   app.querySelectorAll('[data-loc]').forEach(btn=>btn.addEventListener('click', ()=>{
     syncDraftFromDOM(); draft.localizacion = btn.dataset.loc; render();
@@ -2265,7 +2297,7 @@ function bindAutocomplete(inputId, ddId, optionsGetter, callbacks){
             : `<div class="ac-empty">Sin coincidencias — se guardará "${escapeHtml(q)}" tal cual escrito.</div>`)
         : `<div class="ac-empty">Empieza a escribir para buscar.</div>`;
     }else{
-      dd.innerHTML = matches.map(m=>`<div class="ac-option" data-val="${escapeHtml(m)}">${highlightMatch(m,q)}</div>`).join('');
+      dd.innerHTML = matches.map(m=>`<div class="ac-option${callbacks.onDelete ? ' con-quitar' : ''}" data-val="${escapeHtml(m)}"><span class="ac-txt">${highlightMatch(m,q)}</span>${callbacks.onDelete ? `<button type="button" class="ac-del" aria-label="Quitar de las sugerencias" title="Quitar de las sugerencias">✕</button>` : ''}</div>`).join('');
     }
     dd.classList.add('open');
   }
@@ -2276,6 +2308,10 @@ function bindAutocomplete(inputId, ddId, optionsGetter, callbacks){
     const opt = e.target.closest('.ac-option');
     if(!opt) return;
     e.preventDefault();
+    if(e.target.closest('.ac-del')){ // ✕: quitar esta opción de las sugerencias
+      if(callbacks.onDelete && callbacks.onDelete(opt.dataset.val)){ renderOptions(); input.focus(); }
+      return;
+    }
     input.value = opt.dataset.val;
     dd.classList.remove('open');
     if(callbacks.onSelect) callbacks.onSelect(opt.dataset.val);
@@ -2301,6 +2337,7 @@ function learnFromMuestra(m){
     persist('concreteras');
   }
   if(m.codigoMezcla && !state.mezclas[m.codigoMezcla] && !mezclaMuyLarga(m.codigoMezcla)){
+    if(mezclasQuitadas.includes(m.codigoMezcla)){ mezclasQuitadas = mezclasQuitadas.filter(x=>x!==m.codigoMezcla); saveJSON(MEZCLAS_QUITADAS_KEY, mezclasQuitadas); }
     state.mezclas[m.codigoMezcla] = {
       resistencia: Number(m.resistenciaNominalMpa)||'', tipoMaterial: m.tipoMaterial, dimension: m.codigoDimension
     };
@@ -2709,7 +2746,7 @@ async function leerRemisionOCR(file, muestraId){
     }finally{ worker.terminate(); }
     if(!ocrEstado || ocrEstado.token !== token) return; // llegó otra foto o se cerró
     ocrEstado = { id: muestraId, token, estado: 'listo', datos };
-    if(wizStep !== 1) showToast('📄 Ya leí la remisión: revisa los datos arriba.');
+    if(WIZ_STEPS[wizStep].title !== 'Remisión') showToast('📄 Ya leí la remisión: revisa los datos arriba.');
   }catch(err){
     console.warn('leerRemisionOCR', err);
     if(!ocrEstado || ocrEstado.token !== token) return;
@@ -3129,7 +3166,8 @@ function bindEvents(){
     onSelect: (val)=>{ syncDraftFromDOM(); draft.localizacion = val; render(); }
   });
   bindAutocomplete('fMezcla', 'fMezcla_dd', ()=>Object.keys(state.mezclas), {
-    onSelect: (val)=>{ syncDraftFromDOM(); draft.codigoMezcla = val; autofillFromMezcla(val); render(); }
+    onSelect: (val)=>{ syncDraftFromDOM(); draft.codigoMezcla = val; autofillFromMezcla(val); render(); },
+    onDelete: quitarMezclaDelCatalogo
   });
 
   /* ----- Formulario: mezcla autofill si se escribe (sin usar el dropdown) ----- */
